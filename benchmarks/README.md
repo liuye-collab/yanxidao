@@ -1,6 +1,6 @@
 # 五条科研路线的实际用量与回答复核
 
-> 这里保留[上一版技能](https://github.com/liuye-collab/yanxidao/tree/6d4f13d54a1e277ea77ce19adff946ef8afbc461/skills)的单轮记录。新版请看[真实比赛数据的六轮测试](journey.md)。
+> 这里保留[上一版技能](https://github.com/liuye-collab/yanxidao/tree/6d4f13d54a1e277ea77ce19adff946ef8afbc461/skills)的单轮记录。另见[首次六轮测试](journey.md)和[新版六轮重测及三轮对照](compact.md)。
 
 **2026-12-17 · 5 道虚构练习 · 4 种条件 · 20 次独立运行**
 

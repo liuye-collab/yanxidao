@@ -14,11 +14,7 @@ ROUNDS = ("确定选题", "读文献", "分析数据", "老师追问", "写综�
 CASES = (("undergrad", "本科"), ("grad", "研一"))
 MODES = (("plain", "直接问"), ("final", "用技能"))
 
-HEAD = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>从选题到组会，六轮回答对照 · 研习岛</title>
-<style>
+BASE_CSS = """
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7fb;color:#182944;font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:1200px;margin:auto;padding:32px 22px 70px}
@@ -68,7 +64,16 @@ table,tbody,tr,td{display:block}thead{display:none}tr{padding:6px 0;border-botto
 td{border:none;padding:3px 0;text-align:left!important}
 td:before{content:attr(data-title);font-size:13px;font-weight:bold;color:#476184;margin-right:10px}
 }
-</style></head><body><main>
+"""
+SOURCES = """<p><a href="https://pubmed.ncbi.nlm.nih.gov/22739331/">[A] 反应时与百米成绩</a>　<a href="https://pubmed.ncbi.nlm.nih.gov/23199011/">[B] 起跑规则与发令条件</a>　<a href="https://worldathletics.org/results/world-athletics-championships/2023/world-athletics-championships-budapest-23-7138987/men/100-metres/final/result">[D] 世界田联决赛成绩</a></p>
+<p>题目提供两篇摘要笔记和 8 人的比赛数据。第 2 至第 4 名的成绩都显示为 9.88 秒，千分秒成绩能区分三人。按官方名次计算的秩相关约为 0.762，仅按百分秒成绩约为 0.708。单场数据不能说明因果。</p>
+"""
+
+HEAD = """<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从选题到组会，六轮回答对照 · 研习岛</title>
+<style>""" + BASE_CSS + """</style></head><body><main>
 <header><b><a href="https://liuye-collab.github.io/yanxidao/#journey">研习岛</a>　/　科研实测</b>
 <h1>六轮对话，省了多少 token？</h1>
 <p>起跑反应快，百米名次就更靠前吗？用布达佩斯世锦赛的真实成绩，模拟大三和研一新生各做两次研究。每组用同一套问题跑六轮，对比直接提问与调用五套技能的用量。</p>
@@ -76,9 +81,7 @@ td:before{content:attr(data-title);font-size:13px;font-weight:bold;color:#476184
 
 FOOT = """</fieldset>
 <footer><b>材料与复核</b>
-<p><a href="https://pubmed.ncbi.nlm.nih.gov/22739331/">[A] 反应时与百米成绩</a>　<a href="https://pubmed.ncbi.nlm.nih.gov/23199011/">[B] 起跑规则与发令条件</a>　<a href="https://worldathletics.org/results/world-athletics-championships/2023/world-athletics-championships-budapest-23-7138987/men/100-metres/final/result">[D] 世界田联决赛成绩</a></p>
-<p>题目提供两篇摘要笔记和 8 人的比赛数据。第 2 至第 4 名的成绩都显示为 9.88 秒，千分秒成绩能区分三人。按官方名次计算的秩相关约为 0.762，仅按百分秒成绩约为 0.708。单场数据不能说明因果。</p>
-<p class="note">各轮保留前文。技能组除第 4 轮外都在提问前加上技能名。两组都允许使用 Python 验算，实际调用次数不同。缓存命中的输入已计入总量，输出含工具请求和计入输出的推理。用量受运行环境影响，无法折算为账号额度。</p>
+""" + SOURCES + """<p class="note">各轮保留前文。技能组除第 4 轮外都在提问前加上技能名。两组都允许使用 Python 验算，实际调用次数不同。缓存命中的输入已计入总量，输出含工具请求和计入输出的推理。用量受运行环境影响，无法折算为账号额度。</p>
 <a href="https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/journey.md">查看测试方法</a>　<a href="https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/journey.json">查看完整记录</a>　<a href="#">回到顶部</a>
 </footer></main></body></html>
 """
@@ -87,10 +90,11 @@ FOOT = """</fieldset>
 def format_answer(answer):
     # Display the simple formulas in the recorded responses without a network renderer.
     for source, target in ((r"\rho", "ρ"), (r"\times", "×"), (r"\sum", "Σ"),
-                           (r"\approx", "≈"), ("^2", "²")):
+                           (r"\approx", "≈"), ("^2", "²"), (r"\div", "÷")):
         answer = answer.replace(source, target)
-    answer = re.sub(r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1)/(\2)", answer)
+    answer = re.sub(r"\\mathbf\{([^{}]*)\}", r"\1", answer)
     answer = re.sub(r"\\sqrt\{([^{}]*)\}", r"√(\1)", answer)
+    answer = re.sub(r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1)/(\2)", answer)
     tokens = MD.parse(answer)
     # Attach the column name to each cell for the narrow, stacked table layout.
     for i, token in enumerate(tokens):

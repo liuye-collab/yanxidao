@@ -520,3 +520,10 @@ footer a:hover{color:var(--blue)}
   .journey table{font-size:.8rem}
   .journey select{min-width:160px}
 }
+
+#batches .detail-tabs{margin:14px 0}
+#batches textarea{margin:6px 0 12px;padding:9px 12px;min-height:72px;line-height:1.5}
+#batches .row{margin-bottom:12px}
+#batches .row strong{font-weight:600}
+#batches pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#batch-copy:disabled{opacity:.55;cursor:default}

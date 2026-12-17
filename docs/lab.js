@@ -35,27 +35,57 @@ function renderBench(metric) {
 }
 const stages=['选题','读文献','算数据','老师追问','写综述','组会汇报'];
 const trialLabel=({persona,rep})=>(persona==='grad'?'研一':'本科')+' · '+(rep==='a'?'①':'②');
-function journeyRows(metric,selection='all') {
+const compareModes={
+  upgrade:['六轮 · 上版和新版','previous','compact','上版','新版'],
+  direct:['六轮 · 直接问和新版','plain','compact','直接问','新版'],
+  batch:['新版 · 六轮和三轮','compact','compact3','六轮','三轮'],
+  bare:['直接问 · 六轮和三轮','plain','plain3','六轮','三轮'],
+  short:['三轮 · 直接问和新版','plain3','compact3','直接问','新版'],
+  archive:['上次六轮记录',0,1,'直接问','上版']
+};
+function journeyRows(metric,selection='all',mode='upgrade'){
   const calc=metric==='commands'?values=>values[3]:measures[metric][1];
-  const pairs=journey.comparisons;
+  const pairs=(mode==='archive'?journey:retest).comparisons;
+  const [,left,right]=compareModes[mode];
   const tally=turns=>turns.reduce((sum,values)=>sum+calc(values),0);
-  const rows=selection==='all'
-    ? pairs.map(pair=>[trialLabel(pair),...pair.turns.map(tally)])
-    : stages.map((stage,i)=>[stage,...pairs[Number(selection)].turns.map(turns=>calc(turns[i]))]);
-  return [...rows,['合计',...([1,2].map(col=>rows.reduce((n,row)=>n+row[col],0)))]];
+  const columns=pair=>[pair.turns[left],pair.turns[right]];
+  let rows;
+  if(selection==='all'||selection==='quiet'){
+    const selected=selection==='all'?pairs:pairs.filter(pair=>columns(pair).every(col=>col.every(turn=>!turn[3])));
+    rows=selected.map(pair=>[trialLabel(pair),...columns(pair).map(tally)]);
+  }else{
+    const cols=columns(pairs[Number(selection)]);
+    // Align the six original tasks with their three grouped requests.
+    const grouped=cols.some(col=>col.length===3);
+    const labels=grouped?['选题','文献与数据','追问到汇报']:stages;
+    rows=labels.map((label,i)=>[label,...cols.map(col=>grouped&&col.length===6?
+      tally(retest.groups[i].map(j=>col[j])):calc(col[i]))]);
+  }
+  return [...rows,['合计',...[1,2].map(col=>rows.reduce((n,row)=>n+row[col],0))]];
 }
 function renderJourney() {
-  const metric=$('#journey-metric').value,caseId=$('#journey-case').value;
-  const rows=journeyRows(metric,caseId);
+  const metric=$('#journey-metric').value,caseId=$('#journey-case').value,mode=$('#journey-mode').value;
+  const [,,,left,right]=compareModes[mode];
+  const rows=journeyRows(metric,caseId,mode);
   const num=n=>n.toLocaleString('en-US');
   const change=(a,b)=>!a?(b?'+'+num(b):'持平'):a===b?'持平':(b>a?'+':'−')+(100*Math.abs(a-b)/a).toFixed(1)+'%';
-  $('#journey-table tbody').innerHTML=rows.map(([name,plain,skill])=>`<tr><th scope="row">${name}</th><td>${num(plain)}</td><td>${num(skill)}</td><td>${change(plain,skill)}</td></tr>`).join('');
+  $('#journey-left').textContent=left;
+  $('#journey-right').textContent=right;
+  $('#journey-table tbody').innerHTML=rows.map(([name,a,b])=>`<tr><th scope="row">${name}</th><td>${num(a)}</td><td>${num(b)}</td><td>${change(a,b)}</td></tr>`).join('');
   const [,a,b]=rows.at(-1);
   const unit=metric==='commands'?' 次命令':' 个 token';
-  $('#journey-result').textContent=a===b?'两组用量相同。':`用技能合计${b>a?'多':'少'} ${num(Math.abs(a-b))}${unit}。`;
+  $('#journey-result').textContent=a===b?'两组用量相同。':`${right}合计比${left}${b>a?'多':'少'} ${num(Math.abs(a-b))}${unit}。`;
   $('#journey-caption').textContent=metric==='commands'?'统计本地命令，包括验算和查找文件。一次命令可能触发多次模型请求。':measures[metric][2];
+  const archived=mode==='archive',grouped=mode==='batch'||mode==='bare';
+  $('#journey-note').textContent=archived?'此前的独立测试。这里的上版采用精简前的五个入口。':grouped?
+    '三轮合并了已有材料的任务。少发消息能减少历史重复输入，直接问也能这样做。若还要等反馈，请分开问。':
+    '同组的材料、轮次和验算权限相同。工具调用和缓存可能不同，不能据此换算账号额度。';
+  if(caseId==='quiet')$('#journey-note').textContent='只保留两边都没有运行本地命令的 '+(rows.length-1)+' 组。按运行结果筛选，仅用于观察工具调用的影响。';
+  const page=archived?'journey':'compact';
+  $('#journey-links').innerHTML=link(`https://liuye-collab.github.io/yanxidao/${page}.html`,'逐轮核对原回答')+' · '+link(`https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/${page}.md`,'方法与复算');
 }
 function openLab(start='reduce') {
+  const showResults=['journey','archive'].includes(start);
   modal('省 Token 工具','Layers',`<div class="detail-tabs lab-tabs" role="group" aria-label="省 Token 工具">
     <button data-lab="reduce">题录精简</button><button data-lab="routes">新手路线</button><button data-lab="tips">提问技巧</button>
     </div>
@@ -80,25 +110,26 @@ function openLab(start='reduce') {
       <p class="hint">只按标题判断可能遗漏重要研究。结果用于安排阅读顺序，正式纳入或排除需核对原文。</p>
     </section>
     <section id="routes" class="lab-section" hidden>
-      <p class="lab-help">只用一次，点下方步骤复制短指令即可。需要反复按同一套标准整理材料，再考虑安装。</p>
-      <details class="bench journey" ${start==='journey'?'open':''}>
-        <summary>从选题到组会，六轮对话省了吗？</summary>
-        <p>用世锦赛男子百米决赛的真实成绩，模拟本科生和研一新生做科研。每人重复两次，①② 为不同会话。</p>
-        <label>查看范围<select id="journey-case"><option value="all">4 组对照</option>${journey.comparisons.map((r,i)=>`<option value="${i}">${trialLabel(r)} · 逐轮</option>`).join('')}</select></label>
+      <p class="lab-help">材料还在补？按下方路线逐步问。文献和数据都备齐了，可以把六项任务合成三轮。</p>
+      ${batchPanel(start==='batch')}
+      <details class="bench journey" ${showResults?'open':''}>
+        <summary>从选题到组会，怎么问更省？</summary>
+        <p>用百米决赛的真实数据，模拟大三和研一新生。每种问法各做两次，①② 为独立会话。</p>
+        <label>对照方式<select id="journey-mode">${Object.entries(compareModes).map(([key,[label]])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
+        <label>查看范围<select id="journey-case"><option value="all">全部 4 组</option><option value="quiet">双方均未运行命令</option>${retest.comparisons.map((r,i)=>`<option value="${i}">${trialLabel(r)} · 分步</option>`).join('')}</select></label>
         <label>统计范围<select id="journey-metric">${Object.entries(measures).map(([id,[label]])=>`<option value="${id}">${label}</option>`).join('')}<option value="commands">本地命令次数</option></select></label>
-        <table id="journey-table"><caption class="sr-only">六轮连续对话，用技能与直接提问对比</caption>
-          <thead><tr><th scope="col">场景</th><th scope="col">直接问</th><th scope="col">用技能</th><th scope="col">变化</th></tr></thead><tbody></tbody>
+        <table id="journey-table"><caption class="sr-only">从选题到组会的用量对比</caption>
+          <thead><tr><th scope="col">场景</th><th scope="col" id="journey-left"></th><th scope="col" id="journey-right"></th><th scope="col">变化</th></tr></thead><tbody></tbody>
         </table>
         <strong id="journey-result" aria-live="polite"></strong>
         <p id="journey-caption"></p>
-        <p>4 组的输出都变短了，只有 1 组总量降低。研一两次技能对话都用 Python 验算，直接问只有第一次用了。工具调用和缓存影响很大。</p>
-        <p>${journey.date} · Codex · ${journey.model}</p>
-        <p>${link('https://liuye-collab.github.io/yanxidao/journey.html','逐轮对照 48 份原回答')}</p>
-        ${link('https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/journey.md','核对数据来源、补充测试和复算方法')}
+        <p id="journey-note"></p>
+        <p>${retest.date} · Codex · ${retest.model}</p>
+        <p id="journey-links"></p>
       </details>
       <details class="bench" ${start==='benchmark'?'open':''}>
-        <summary>上一版记录 · 5 道单轮题</summary>
-        <p>这里是上一版的单轮测试。用同一份虚构材料直接提问、调用初版和上版，每种各跑一次。</p>
+        <summary>历史记录 · 5 道单轮题</summary>
+        <p>这里是早期的单轮测试。用同一份虚构材料直接提问、调用初版和上版，每种各跑一次。</p>
         <label>统计范围<select id="bench-mode">${Object.entries(measures).map(([id,[label]])=>`<option value="${id}">${label}</option>`).join('')}</select></label>
         <table id="bench-table"><caption class="sr-only">5 条路线的 token 用量对比</caption>
           <thead><tr><th scope="col">任务</th><th scope="col">直接问</th><th scope="col">初版</th><th scope="col">上版</th></tr></thead><tbody></tbody>
@@ -108,8 +139,9 @@ function openLab(start='reduce') {
         <p>${routeBench.date} · Codex · ${routeBench.model}<br>本次简单任务直接提问用量最低。实际消耗随材料、模型与工具调用变化。</p>
         ${link('https://github.com/liuye-collab/yanxidao/tree/main/benchmarks','查看题目、原回答和统计方法')}
       </details>
+      <div class="route-actions"><button class="btn primary" id="get-routes">${icon('Download',16)}下载五套科研 Skills</button><span class="hint">也可在下方按需下载</span></div>
       ${shortcuts.map((r,i)=>`
-      <details class="route" ${i===1&&start!=='benchmark'&&start!=='journey'?'open':''}><summary>${r.title}</summary><p>${r.plan}</p>
+      <details class="route" ${i===1&&['routes','reduce'].includes(start)?'open':''}><summary>${r.title}</summary><p>${r.plan}</p>
       <div class="path-steps">${r.ids.map((key,j)=>`<button data-route="${key}"><span>${j+1}</span>${byId(key).title}</button>`).join('')}</div>
       <div class="route-actions">
         <button class="btn primary" data-download-route="${i}">${icon('Download',16)}下载路线包（${r.ids.length} 步）</button>
@@ -117,7 +149,7 @@ function openLab(start='reduce') {
       </div>
       <div class="route-example"><code>$${r.name}</code> ${esc(r.example)}</div></details>`).join('')}
       <details class="route-help"><summary>按路线安装，入口说明能短多少？</summary>
-        <p class="lab-help">每个包用一份 SKILL.md 说明有哪些任务。这里只比较这份文件的输入 token 数，按 o200k_base 分词。</p>
+        <p class="lab-help">每个包的 SKILL.md 只放核心规则，详细目录和模板按需读取。这里只比较入口文件的输入 token 数，按 o200k_base 分词。</p>
         <div class="route-counts">${[...shortcuts,{label:'60 项合一',name:'yx-study'}].map(r=>`
           <div><span>${r.label}</span><meter aria-label="${r.label}入口文件的 token 数" min="0" max="${entryCounts['yx-study']}" value="${entryCounts[r.name]}"></meter><b>${entryCounts[r.name]}</b></div>`).join('')}</div>
         <p class="lab-help">实际用量还受任务说明、材料、对话历史和回答长度影响。已装合一版就能完成这些任务，无需重复安装。</p>
@@ -133,6 +165,7 @@ function openLab(start='reduce') {
     $('.dialog-body').scrollTop=0;
   }
   $$('[data-lab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.lab));
+  $('#get-routes').onclick=()=>downloadZip(zipEntries(shortcuts.flatMap(routeEntries)),'yanxidao-research');
   $$('[data-download-route]').forEach(b=>b.onclick=()=>{
     const route=shortcuts[b.dataset.downloadRoute];
     downloadZip(zipEntries(routeEntries(route)),route.name);
@@ -154,9 +187,11 @@ function openLab(start='reduce') {
   });
   $('#bench-mode').onchange=e=>renderBench(e.target.value);
   renderBench('total');
-  $('#journey-case').onchange=$('#journey-metric').onchange=renderJourney;
+  wireBatches();
+  if(start==='archive')$('#journey-mode').value='archive';
+  $('#journey-mode').onchange=$('#journey-case').onchange=$('#journey-metric').onchange=renderJourney;
   renderJourney();
-  switchTab(['benchmark','journey'].includes(start)?'routes':start);
+  switchTab(showResults||['benchmark','batch'].includes(start)?'routes':start);
   const input=$('#records'),topic=$('#topic'),out=$('#record-output');
   let backup=null;
   function update() {

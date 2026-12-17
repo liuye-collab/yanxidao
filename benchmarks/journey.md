@@ -1,8 +1,10 @@
 # 从选题到组会，五个 Skills 能省多少 token？
 
+> 这里保留[精简前版本](https://github.com/liuye-collab/yanxidao/tree/3814a6c3be5db2fbe41b8a4b0c7be411cb6572e3)的首次测试。新版请看[同题重跑和三轮对照](compact.md)。
+
 2026-12-17 · Codex · 单场比赛 · 两个模拟身份 · 每次连续对话六轮
 
-[逐轮查看统计](https://liuye-collab.github.io/yanxidao/?v=7#journey) · [并排读 48 份回答](https://liuye-collab.github.io/yanxidao/journey.html) · [题目、回答和逐轮用量](journey.json)
+[逐轮查看统计](https://liuye-collab.github.io/yanxidao/?v=8#archive) · [并排读 48 份回答](https://liuye-collab.github.io/yanxidao/journey.html) · [题目、回答和逐轮用量](journey.json)
 
 **这次用技能，四组输出都减少了，只有一组总量下降。** 做完同样的六轮任务，四组总计多用 56,043 个 token。要求已经清楚时，直接问就可以。若经常需要按同一格式核对材料、数据和汇报时长，可以按任务选技能。是否能减少用户返工，还需要另测。
 

@@ -364,7 +364,7 @@ function guide(about=false){
     <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「本站下载」。第一次使用可在「新手路线」里按方向选择一套技能。想自己选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
     <p>例如，单独安装论文精读助手后输入 <code>$yx-paper-reader 我想看懂这项研究怎么测量睡眠质量，下面是方法段……</code></p>`;
   const usage=`<h3>免费版和 Plus 可以用吗？</h3><p>能使用文字对话就能粘贴指令。自定义技能安装入口、可用功能和额度取决于套餐与客户端。</p>
-    <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p><a href="#journey" class="link">从选题到组会，查看六轮对话用量</a>
+    <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p><a href="#journey" class="link">查看新版与上版实测</a> · <a href="#batch" class="link">把六项任务分三轮问</a>
     <p>卡片标注精简模板的输入 token 数。本站用 ${link('https://github.com/openai/tiktoken','tiktoken')} 的 o200k_base 编码逐条计算。${researchSkills.length} 条科研模板合计 ${sumTokens(0)} 个输入 token，全部附加详细要求后为 ${sumTokens(1)} 个。此对比仅涉及本站两种文本，不含模型回答、技能加载和后续对话，不能换算成账号额度。</p>
     <p class="links">${link(gptURL,'ChatGPT 技能说明')} ${link(planURL,'Codex 套餐与用量')} ${link(guideURL,'技能目录与安装')}</p>`;
   const credits=`<h3>开源许可</h3><p>研习岛的网站源码和自写中文 Skills 使用 ${link('https://github.com/liuye-collab/yanxidao/blob/main/LICENSE','MIT 许可证')}。分发时请保留版权声明和许可声明。图标和关联的第三方技能按各自的许可使用。</p>
@@ -439,7 +439,7 @@ panel.addEventListener('click',e=>{
 panel.addEventListener('close',()=>{
   draft=null;
   activeSkill=null;
-  if(['#demo','#routes','#sources','#benchmark','#journey'].includes(location.hash))history.replaceState(null,'','#explore');
+  if(['#demo','#routes','#sources','#benchmark','#journey','#batch','#archive'].includes(location.hash))history.replaceState(null,'','#explore');
   document.body.classList.remove('modal-open');
   $('#toast').hidden=true;document.body.append($('#toast'));panel.replaceChildren();
 });
@@ -469,7 +469,7 @@ function navigate(hash) {
     openLab();
     $('#load-sample').click();
   }else if(hash==='#routes')openLab('routes');
-  else if(hash==='#journey')openLab('journey');
+  else if(['#journey','#batch','#archive'].includes(hash))openLab(hash.slice(1));
   else if(hash==='#benchmark')openLab('benchmark');
   else if(hash==='#sources')sourceDirectory();
   else if(panel.open)closeModal();
