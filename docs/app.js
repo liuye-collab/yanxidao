@@ -1,0 +1,369 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = text => String(text).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = (name, size=19) => `<svg class="ic" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</svg>`;
+const badge = s => `<span class="badge ${s.tone}">${icon(s.icon,26)}</span>`;
+const byId = id => skills.find(s=>s.id===id);
+const panel = $('#panel');
+const query = $('#query');
+const guideURL = 'https://developers.openai.com/codex/skills/';
+const gptURL = 'https://help.openai.com/en/articles/20001066-skills-in-chatgpt';
+const planURL = 'https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan';
+const link = (url, title) => `<a class="link" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(title)}</a>`;
+
+function readPreference(key) {
+  try {return localStorage.getItem('island.'+key)} catch {return null}
+}
+function remember(key,value) {
+  try {localStorage.setItem('island.'+key,value); return true} catch {return false}
+}
+function favorites() {
+  try {return new Set(JSON.parse(readPreference('saved')).filter(id=>byId(id)))} catch {return new Set()}
+}
+const state = {saved:favorites(), collection:location.hash==='#saved', category:0, view:readPreference('view')==='list'?'list':'grid'};
+let feedbackTimer;
+function toast(message) {
+  const el=$('#toast');
+  (panel.open ? panel : document.body).append(el);
+  el.textContent=message;
+  el.hidden=false;
+  clearTimeout(feedbackTimer);
+  feedbackTimer=setTimeout(()=>{el.hidden=true},2300);
+}
+function themeIcon() {
+  const dark=document.documentElement.dataset.theme==='dark';
+  $('#mode').innerHTML=icon(dark?'Sun':'Moon',21);
+  $('#mode').title=dark?'切换浅色模式':'切换深色模式';
+  $('#mode').setAttribute('aria-label',$('#mode').title);
+}
+
+async function copyValue(text,button) {
+  let ok=false;
+  try {await navigator.clipboard.writeText(text);ok=true} catch {
+    const field=document.createElement('textarea');
+    field.className='copy-field'; field.value=text;
+    (panel.open ? panel : document.body).append(field);
+    field.focus();field.select();
+    try {ok=document.execCommand('copy')} catch {}
+    field.remove();
+  }
+  if(!ok) {
+    const parent=panel.open ? panel.querySelector('.dialog-body') : null;
+    if(!parent) modal('手动复制','Copy','<p>浏览器未授权复制，请选中下方文字手动复制。</p><textarea id="manual" readonly></textarea>');
+    else if(!$('#manual')) parent.insertAdjacentHTML('beforeend','<p>浏览器未授权复制，请手动复制下方文字。</p><textarea id="manual" readonly></textarea>');
+    $('#manual').value=text;$('#manual').focus();$('#manual').select();return;
+  }
+  if(button?.isConnected && !button.dataset.copied) {
+    const initial=button.innerHTML;
+    button.dataset.copied='yes';
+    button.innerHTML=icon('Check',16)+'已复制';
+    setTimeout(()=>{button.innerHTML=initial;delete button.dataset.copied},1900);
+  }
+  toast(text.includes('【')?'指令已复制，记得替换【】里的内容':'已复制到剪贴板');
+}
+function download(items,combine=false) {
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(skillZip(items,combine));
+  a.href=url;
+  a.download=combine?'yx-study.zip':(items.length===1?skillName(items[0]):'yanxidao-'+items.length+'-skills')+'.zip';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),25000);
+  toast('已发起下载，解压后按安装说明放入技能目录');
+}
+
+// 只在本地匹配标题、用途、别名和来源。优先完整短语，没命中时再提取自然语言中的任务词。
+function normalize(t) {return t.normalize('NFKC').toLowerCase().replace(/[，。、“”！？?！,.·-]+/g,' ').trim()}
+const index=skills.map((s,i)=>{
+  const terms=[s.title,s.tag,...s.keys.split(' '),groups[s.group][0]].map(normalize);
+  const src=sources[s.source];
+  return {s,i,terms,body:normalize([s.intro,...terms,s.id,s.source,src?.repo].join(' '))};
+});
+function searchRank(row,phrase) {
+  if(!phrase) return 1;
+  const {s,terms,body}=row;
+  if(normalize(s.title).includes(phrase)) return 100;
+  if(terms.includes(phrase)) return 86;
+  if(body.includes(phrase)) return 80;
+  const tokens=phrase.split(/\s+/);
+  if(tokens.length>1 && tokens.every(t=>body.includes(t))) return 65;
+  const cleaned=phrase.replace(/帮我|请问|我想|怎么|如何|怎样|能不能|做一份|做一个|一个|一下|我的|需要|想要|的|写一篇|\s+/g,'');
+  if(cleaned && body.includes(cleaned)) return 60;
+  const strong=terms.filter(t=>t.length>1 && cleaned.includes(t));
+  if(strong.length) return 25+Math.max(...strong.map(t=>t.length));
+  if(/[一-龥]/.test(cleaned)) {
+    const fragments=cleaned.match(/考研|计[划劃]|规划|复习|备考|摘要|研读|精读|阅读|英语|润色|错题|选择|分析|整理|检索|文献|综述|引用|数据|论文|科研|统计|背诵|表格|写作|复试|时间|选题|方法|检验|报告/g)||[];
+    const hits=[...new Set(fragments)].filter(t=>body.includes(t));
+    if(hits.length>=2) return 8+hits.length;
+    if(hits.length===1 && fragments.length===1 && cleaned.length<=9) return 5;
+  }
+  return 0;
+}
+function matches() {
+  const phrase=normalize(query.value);
+  let found=index.filter(({s})=>(!state.collection || state.saved.has(s.id))&&(!state.category||s.group===state.category))
+    .map(row=>({...row,rank:searchRank(row,phrase)})).filter(r=>r.rank);
+  const mode=$('#sort').value;
+  found.sort((a,b)=> {
+    if(mode==='name')return a.s.title.localeCompare(b.s.title,'zh-Hans-CN');
+    if(mode==='short')return tokenCounts[a.s.id].base[0]-tokenCounts[b.s.id].base[0];
+    return b.rank-a.rank||a.i-b.i;
+  });
+  return found.map(r=>r.s);
+}
+
+function saveButton(s) {
+  const on=state.saved.has(s.id), label=(on?'取消收藏':'收藏')+s.title;
+  return `<button class="icon-btn bookmark" data-action="save" data-id="${s.id}" title="${label}" aria-pressed="${on}" aria-label="${label}">${icon('Bookmark',21)}</button>`;
+}
+function card(s) {
+  return `<article class="card" data-skill="${s.id}">
+    <div class="card-head">${badge(s)}<h3><button data-action="open" title="查看${s.title}的用法与安装方式">${s.title}</button></h3>${saveButton(s)}</div>
+    <p>${s.intro}</p>
+    <div class="card-foot">
+      <div class="tags"><span>${groups[s.group][0]}</span><span class="token-ref" title="精简模板按 o200k_base 分词的输入量，不含回答">${tokenCounts[s.id].base[0]} tokens</span></div>
+      <button class="quick" data-action="quick" aria-label="复制指令，${s.title}">${icon('Copy',16)}复制指令</button>
+    </div>
+  </article>`;
+}
+function render() {
+  const found=matches(), hasQuery=!!query.value.trim();
+  $('#fav-count').textContent=state.saved.size;
+  $('#fav-count').hidden=!state.saved.size;
+  $('#saved').setAttribute('aria-current',state.collection?'page':'false');
+  $('#explore').setAttribute('aria-current',state.collection?'false':'page');
+  $('#clear').hidden=!query.value;
+  $('#category').value=state.category;
+  $('#filters').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===state.category));
+  $$('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view));
+  $('#cards').className=state.view;
+  $('#cards').innerHTML=found.map(card).join('');
+  $('#result-bar').hidden=!state.collection&&!state.category&&!hasQuery;
+  $('#result-bar button').hidden=!state.category&&!hasQuery;
+  $('#status').textContent=[state.collection?'我的收藏':'',state.category?groups[state.category][0]:'',hasQuery?'“'+query.value.trim()+'”':'',found.length+' 个技能'].filter(Boolean).join(' · ');
+  $('#count').textContent='找到 '+found.length+' 个技能';
+  $('#empty').hidden=found.length>0;
+  if(!found.length){
+    const blank=state.collection&&!state.saved.size;
+    $('#empty').innerHTML=blank ? `${icon('Bookmark',34)}<h2>还没有收藏技能</h2><p>点技能卡片右上角的书签，常用技能就会保存在这个浏览器里。</p><a href="#explore" class="btn primary">去技能广场</a>`
+      : `${icon('SearchX',34)}<h2>没找到匹配的技能</h2><p>试试更短的关键词，比如「复习」或「论文」。</p><button data-action="reset" class="btn subtle">清除筛选</button>`;
+  }
+}
+function resetFilters() {
+  query.value='';state.category=0;$('#sort').value='featured';render();
+}
+function toggleSave(s,button) {
+  const id=s.id, was=state.saved.has(id);
+  if(was) state.saved.delete(id); else state.saved.add(id);
+  const persisted=remember('saved',JSON.stringify([...state.saved]));
+  render();
+  if(panel.open) {
+    const btn=panel.querySelector('.bookmark');
+    if(btn)btn.outerHTML=saveButton(s);
+  }
+  const replacement=(panel.open ? panel : document).querySelector('.bookmark[data-id="'+id+'"]');
+  if(button && replacement) replacement.focus({preventScroll:true});
+  toast((was?'已取消收藏':'已加入我的收藏') + (persisted?'':'，仅本次打开有效'));
+}
+function showResults() {
+  const row=$('.toolbar');
+  if(row.getBoundingClientRect().top>window.innerHeight*.46 || row.getBoundingClientRect().top<0) row.scrollIntoView({block:'start'});
+}
+function closeModal() {
+  panel.close();
+}
+function modal(title,symbol,content,skill) {
+  clearTimeout(feedbackTimer);
+  const msg=$('#toast');msg.hidden=true;document.body.append(msg);
+  panel.innerHTML=`<div class="dialog-head">${skill ? badge(skill) : '<span class="badge blue">'+icon(symbol,23)+'</span>'}<h2 id="dialog-title">${title}</h2>${skill?saveButton(skill):''}<button class="icon-btn" aria-label="关闭" data-action="close">${icon('X',22)}</button></div><div class="dialog-body">${content}</div>`;
+  if(!panel.open) panel.showModal();
+  document.body.classList.add('modal-open');
+  panel.querySelector('[data-action=close]').focus({preventScroll:true});
+  panel.scrollTop=0;
+}
+const installSteps = `<p>可以把 ZIP 附到本地 Codex 对话中，再粘贴安装请求。</p>
+<button class="btn subtle" data-action="copy-local">${icon('Copy',16)}复制本地安装请求</button>
+<h3 class="manual-title">也可以手动安装</h3><ol class="steps">
+  <li>下载 ZIP 并解压，找到包含 <code>SKILL.md</code> 的 <code>yx-</code> 开头的文件夹。</li>
+  <li>把选中的技能文件夹放进个人目录 <code>~/.agents/skills/</code>。Windows 对应 <code>%USERPROFILE%&#92;.agents&#92;skills&#92;</code>。目录不存在时可创建，同名文件夹请先比对再处理。</li>
+  <li>在本地 Codex 输入 <code>$</code> 选择技能，附上自己的材料。若没有看到新技能，重启 Codex 再试。</li>
+</ol>`;
+function optionsHeader(s) {
+  return `<p class="lead">${s.intro}</p><div class="detail-tabs" role="group" aria-label="使用方式">
+    <button data-detail="prompt">复制指令</button>
+    <button data-detail="install">下载安装</button>
+    ${s.source?'<button data-detail="source">GitHub 来源</button>':''}
+  </div><div id="tab-content"></div>`;
+}
+let activeSkill, draft, selection;
+function detail(s,tab='prompt') {
+  activeSkill=s; draft={text:s.prompt,example:false,full:false};
+  modal(s.title,s.icon,optionsHeader(s),s);
+  showTab(tab);
+}
+function showTab(tab) {
+  const s=activeSkill, name=skillName(s), wrap=$('#tab-content');
+  $$('[data-detail]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.detail===tab));
+  if(tab==='prompt'){
+    wrap.innerHTML=`<div class="row"><label for="prompt-text">编辑指令</label><button class="link" data-action="example">填入示例</button></div>
+      <textarea id="prompt-text" rows="5" spellcheck="false"></textarea>
+      <div class="row instruction-options"><label><input type="checkbox" id="full">附加详细要求</label><small id="length"></small></div>
+      <div id="rules" hidden>${s.rules}</div>
+      <small class="meter-note" id="meter"></small>
+      <p class="hint">替换【】里的内容，再粘贴到 ChatGPT 等对话框。只在本页编辑，不会发送给 AI。</p>
+      <button class="btn primary wide" data-action="copy-prompt">${icon('Copy',17)}复制指令</button>`;
+    $('#prompt-text').value=draft.text;
+    $('#full').checked=draft.full;
+    $('#prompt-text').oninput=e=>{draft.text=e.target.value;updateDraft()};
+    $('#full').onchange=e=>{draft.full=e.target.checked;updateDraft()};
+    updateDraft();
+  } else if(tab==='install'){
+    wrap.innerHTML=`<h3>中文轻量版 · 本地 Codex</h3><p>只含一份本站编写的 SKILL.md，无脚本。${s.source?'相关第三方项目可在 GitHub 来源中单独查看。':''}</p>
+      <button class="btn primary wide" data-action="single">${icon('Download',17)}下载技能 ZIP</button>
+      <details><summary>查看技能文件内容</summary><pre>${esc(skillFile(s))}</pre></details>
+      ${installSteps}<div class="row"><h3>安装后试一试</h3><button class="link" data-action="copy-usage">复制示例</button></div>
+      <div class="snippet" id="usage">${esc('$'+name+' '+s.example.join('，'))}</div>`;
+  } else if(tab==='source') {
+    const ref=sources[s.source];
+    const instruction=`请用 $skill-installer 帮我安装 GitHub 技能 ${s.source}。仓库 ${ref.repo}，提交 ${ref.ref}，目录 ${ref.path}，安装名 ${s.source}。请先核对 SKILL.md、依赖、授权和脚本。只安装指定目录，不执行第三方脚本，不覆盖已有技能。版本不可用或有风险时请停止并说明。`;
+    wrap.innerHTML=`<h3>相关 GitHub 技能</h3><p class="src-title">${link(ref.url,s.source)}</p>
+      <div class="source-box"><span>项目</span><b>${ref.repo}</b><span>目录</span><code>${esc(ref.path)}</code><span>版本</span>${link('https://github.com/'+ref.repo+'/commit/'+ref.ref,ref.ref.slice(0,12))}</div>
+      <p>${ref.note}</p><p class="hint">已核对该提交的 SKILL.md。本站中文包独立编写，两者功能和依赖可能不同。第三方流程未实跑，使用前请检查代码和许可。</p>
+      <details><summary>预览给 Codex 的安装请求</summary><pre id="request">${esc(instruction)}</pre></details>
+      <button data-action="copy-source" class="btn primary wide">${icon('Copy',17)}复制 GitHub 安装请求</button>`;
+  }
+  $('.dialog-body').scrollTop=0;
+}
+function currentPrompt() {return draft.text.trim()+(draft.full?'\n'+activeSkill.rules:'')}
+function updateDraft() {
+  $('#rules').hidden=!draft.full;
+  const stats=tokenCounts[activeSkill.id];
+  const pair=draft.text===activeSkill.prompt ? stats.base : draft.text===filledExample(activeSkill) ? stats.example : null;
+  $('#length').textContent=pair ? pair[Number(draft.full)]+' tokens' : Array.from(currentPrompt()).length+' 字符';
+  $('#meter').textContent=pair ? '按 o200k_base 计算，精简版比详细版少 '+(pair[1]-pair[0])+' 个输入 token。' : '编辑后仅显示字符数，未重新分词。';
+  $('[data-action=example]').textContent=draft.example?'恢复模板':'填入示例';
+  $('[data-action=copy-prompt]').disabled=!draft.text.trim();
+}
+function pack() {
+  selection=new Set(matches().map(s=>s.id));
+  modal('下载技能包','Package',`<p class="lead">选择要装到本地 Codex 的中文技能。可合成一个入口，也可分别安装。包内只有 Markdown 文本。</p>
+    <div class="pick">
+      <button data-pick="all">全选</button><button data-pick="visible">当前结果</button><button data-pick="saved">我的收藏</button><button data-pick="none">清空</button>
+    </div><div class="checklist">${groups.slice(1).map(([g],i)=>`<fieldset><legend>${g}</legend>
+    ${skills.filter(s=>s.group===i+1).map(s=>`<label><input type="checkbox" value="${s.id}">${s.title}</label>`).join('')}</fieldset>`).join('')}</div>
+    <label class="combine"><input id="combine" type="checkbox">合为一个技能，用 <code>$yx-study</code> 调用</label>
+    <details><summary>如何安装和调用？</summary>${installSteps}</details>
+    <button class="btn primary wide" data-action="bundle"></button>`);
+  updatePack();
+}
+function updatePack(){
+  $$('.checklist input').forEach(c=>c.checked=selection.has(c.value));
+  $('[data-action=bundle]').disabled=!selection.size;
+  $('[data-action=bundle]').innerHTML=icon('Download',18)+'下载所选技能包（'+selection.size+'）';
+}
+function sumTokens(level) {
+  return skills.reduce((sum,s)=>sum+tokenCounts[s.id].base[level],0).toLocaleString('en-US');
+}
+function guide(about=false){
+  const basics=`<h3>只用 ChatGPT 对话</h3>
+    <p>在技能卡片上点「复制指令」，把【】里的文字换成自己的情况后发送。点卡片标题还能填入示例、编辑指令或附加详细要求。</p>
+    <button class="btn subtle" data-action="try-one">${icon('MousePointerClick',17)}试一下论文精读</button>
+    <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「下载安装」。想一次选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
+    <p>例如，单独安装复习规划后输入 <code>$yx-exam-planner 我还有 20 天，每天 2 小时复习考研数学，积分是弱项。</code></p>`;
+  const usage=`<h3>免费版和 Plus 可以用吗？</h3><p>能使用文字对话就能粘贴指令。Free 和 Plus 均包含 Codex，具体额度和功能因套餐、客户端和工作区而异。普通对话中未必有自定义 Skills 安装入口。</p>
+    <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p>
+    <p>卡片标注精简模板的输入 token 数。本站用 ${link('https://github.com/openai/tiktoken','tiktoken')} 的 o200k_base 编码逐条计算。${skills.length} 条默认模板合计 ${sumTokens(0)} 个输入 token，全部附加详细要求后为 ${sumTokens(1)} 个。此对比仅涉及本站两种文本，不含模型回答、技能加载和后续对话，不能换算成账号额度。</p>
+    <p class="links">${link(gptURL,'ChatGPT 技能说明')} ${link(planURL,'Codex 套餐与用量')} ${link(guideURL,'技能目录与安装')}</p>`;
+  const credits=`<h3>中文包和 GitHub 项目</h3><p>研习岛收录 ${skills.length} 个自行编写的中文任务，其中 ${Object.keys(sources).length} 个附相关 GitHub 技能和固定提交。点卡片标题查看对应来源。GitHub 版本可能需要联网、软件或额外额度，请按项目许可使用。</p>
+    <h3>数据与收藏</h3><p>本网站不接收你的论文、账号或密钥。收藏和界面偏好仅保存在当前浏览器中。向其他服务提交资料前，请先脱敏并确认有权使用。</p>`;
+  modal(about?'来源与额度说明':'使用指南',about?'Info':'BookOpen',`<div class="article">${about ? usage+credits:basics+usage}</div>`);
+}
+function act(action,b) {
+  const s=byId(b.dataset.id||b.closest('[data-skill]')?.dataset.skill);
+  switch(action) {
+    case 'open':detail(s);break;
+    case 'quick':copyValue(s.prompt,b);break;
+    case 'save':toggleSave(s,b);break;
+    case 'clear':query.value='';query.focus();render();break;
+    case 'reset':resetFilters();break;
+    case 'theme':
+      document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      remember('theme',document.documentElement.dataset.theme);themeIcon();break;
+    case 'guide':guide();break;
+    case 'about':guide(true);break;
+    case 'try-one':detail(byId('paper-reader'));break;
+    case 'pack':pack();break;
+    case 'bundle':download(skills.filter(s=>selection.has(s.id)),$('#combine').checked);break;
+    case 'single':download([activeSkill]);break;
+    case 'copy-local':copyValue('请检查我附上的研习岛 ZIP，仅将包内 yx- 开头且只含 SKILL.md 和可选 references 目录下 Markdown 文件的技能文件夹安装到个人 ~/.agents/skills/ 目录。先检查内容和路径，跳过同名技能，不执行脚本。安装后列出成功、跳过和失败项目，并给出一个调用示例。',b);break;
+    case 'copy-source':copyValue($('#request').textContent,b);break;
+    case 'copy-usage':copyValue($('#usage').textContent,b);break;
+    case 'copy-prompt':copyValue(currentPrompt(),b);break;
+    case 'example':
+      if(!draft.example)draft.before=draft.text;
+      draft.example=!draft.example;
+      draft.text=draft.example?filledExample(activeSkill):draft.before;
+      $('#prompt-text').value=draft.text;
+      updateDraft();break;
+    case 'close':closeModal();break;
+  }
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  const d=btn.dataset;
+  if(d.action)act(d.action,btn);
+  else if(d.group!==undefined){state.category=Number(d.group);render()}
+  else if(d.view){state.view=d.view;remember('view',d.view);render()}
+  else if(d.detail){showTab(d.detail)}
+  else if(d.pick) {
+    const pool={all:skills,visible:matches(),saved:skills.filter(s=>state.saved.has(s.id)),none:[]};
+    selection=new Set(pool[d.pick].map(s=>s.id));updatePack();
+    if(!selection.size&&d.pick==='saved')toast('还没有收藏技能');
+  }
+  else if(btn.closest('.try')) {
+    state.category=0;query.value=btn.textContent;render();showResults();
+  }
+});
+panel.addEventListener('change',e=>{
+  if(e.target.closest('.checklist')){
+    if(e.target.checked)selection.add(e.target.value);
+    else selection.delete(e.target.value);
+    updatePack();
+  }
+});
+panel.addEventListener('click',e=>{
+  if(e.target===panel) {
+    const r=panel.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();
+  }
+});
+panel.addEventListener('close',()=>{
+  document.body.classList.remove('modal-open');
+  $('#toast').hidden=true;document.body.append($('#toast'));panel.replaceChildren();
+});
+function navigate(saved) {
+  state.collection=saved;resetFilters();window.scrollTo(0,0);
+  $('h1').firstChild.textContent=saved?'收藏的 ':'大学生的 ';
+  $('.hero-copy>p').textContent=saved?'收藏保存在当前浏览器，随时回来复习和使用。':'从考研复习到科研入门，用精简指令减少重复提问。';
+  query.placeholder=saved?'在我的收藏里搜索':'搜索技能、关键词或任务';
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();
+  if(location.hash!==a.hash)history.pushState(null,'',a.hash);
+  navigate(a.hash==='#saved');
+});
+window.addEventListener('hashchange',()=>navigate(location.hash==='#saved'));
+window.addEventListener('storage',e=>{if(e.key==='island.saved'){state.saved=favorites();render()}});
+query.addEventListener('input',e=>{if(!e.isComposing)render()});
+query.addEventListener('compositionend',render);
+$('#search-form').addEventListener('submit',e=>{e.preventDefault();render();showResults()});
+$('#sort').addEventListener('change',render);
+$('#category').innerHTML=groups.map(([label],i)=>`<option value="${i}">${label}</option>`).join('');
+$('#category').addEventListener('change',e=>{state.category=Number(e.target.value);render()});
+$$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+$('#filters').innerHTML=groups.map(([name,g],i)=>`<button data-group="${i}">${icon(g,18)}${name}</button>`).join('');
+$('#total').textContent=skills.length;
+themeIcon();navigate(state.collection);

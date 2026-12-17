@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="研习岛为大学生整理考研复习、文献研读、科研方法、写作与数据分析技能。可复制中文指令，也可按需下载 Codex 技能包。">
+  <title>研习岛 · 大学生的 AI 技能库</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script>try { if (localStorage.getItem('island.theme')==='dark') document.documentElement.dataset.theme='dark' } catch {}</script>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a href="#explore" class="brand" aria-label="研习岛首页"><img width="39" height="39" src="assets/mark.svg" alt="">研习岛</a>
+      <nav aria-label="主导航">
+        <a href="#explore" id="explore" aria-current="page">技能广场</a>
+        <a href="#saved" id="saved">我的收藏<span id="fav-count" hidden></span></a>
+        <button data-action="guide">使用指南</button>
+      </nav>
+      <div class="right-nav">
+        <button type="button" class="icon-btn" id="mode" data-action="theme" aria-label="深色模式"></button>
+        <span class="vline"></span>
+        <button type="button" class="btn primary get-all" data-action="pack"><i data-icon="Package"></i><span>下载技能包</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <h1>大学生的 <em>AI 技能库<svg viewBox="0 0 228 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 13Q99 -2 221 9Q233 12 220 14Q119 7 7 18Q-2 18 4 13" fill="#FFCF56"/></svg></em></h1>
+          <p>从考研复习到科研入门，用精简指令减少重复提问。</p>
+          <form id="search-form" role="search">
+            <i data-icon="Search"></i>
+            <input type="search" id="query" autocomplete="off" spellcheck="false" placeholder="搜索技能、关键词或任务" aria-label="搜索技能、关键词或任务">
+            <button type="button" data-action="clear" class="icon-btn" id="clear" hidden aria-label="清空搜索"><i data-icon="X"></i></button>
+            <button type="submit" class="primary btn submit">搜索</button>
+          </form>
+          <div class="try"><span>试试搜</span><button>复习计划</button><button>文献检索</button><button>论文精读</button><button>数据分析</button></div>
+        </div>
+        <div class="art" aria-hidden="true"><img src="assets/cat.webp" width="1080" height="588" alt=""></div>
+      </div>
+    </section>
+    <section class="wrap library" aria-label="技能目录">
+      <div class="toolbar">
+        <label class="mobile-select"><i data-icon="LayoutGrid"></i><select id="category" aria-label="选择分类"></select><i data-icon="ChevronDown"></i></label>
+        <div id="filters" role="group" aria-label="按任务筛选"></div>
+        <div class="display-options">
+          <label class="sort">
+            <i data-icon="ListFilter"></i>
+            <select id="sort" aria-label="技能排序">
+              <option value="featured">推荐排序</option>
+              <option value="name">名称排序</option>
+              <option value="short">短指令优先</option>
+            </select>
+            <i data-icon="ChevronDown"></i>
+          </label>
+          <span class="vline"></span>
+          <div class="views" role="group" aria-label="显示方式">
+            <button aria-label="卡片视图" data-view="grid" title="卡片视图" aria-pressed="true"><i data-icon="LayoutGrid"></i></button>
+            <button aria-label="列表视图" data-view="list" title="列表视图" aria-pressed="false"><i data-icon="List"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="results" hidden id="result-bar">
+        <h2 id="status"></h2><button class="link" data-action="reset">清除筛选</button>
+      </div>
+      <p class="sr-only" role="status" id="count"></p>
+      <div id="cards" class="grid"></div>
+      <div id="empty" hidden></div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>研习岛 · <span id="total"></span> 个中文技能</span><button data-action="guide">使用指南</button><button data-action="about">来源与额度说明</button></div></footer>
+  <dialog id="panel" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="icons.js"></script>
+  <script src="catalog.js"></script>
+  <script src="sources.js"></script>
+  <script src="counts.js"></script>
+  <script src="bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
