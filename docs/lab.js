@@ -9,6 +9,30 @@ const tricks = [
   ['不用模型做机械整理','在本地删除无关导出字段、整理换行。对来源、出处和数据保留完整原件，必要时再回查。'],
   ['明确什么时候不能省','研究伦理、统计前提、引文核验和原文复核都需要足够信息。少给材料可能改变判断，不确定就标待核。']
 ];
+// 输入已包含缓存命中，输出已包含推理用量。只在用户切换口径时做减法。
+const measures={
+  total:['全部输入和输出',([input,,output])=>input+output,'含系统上下文、工具、对话和回答，缓存命中的输入也计入。'],
+  uncached:['未缓存输入和输出',([input,cached,output])=>input-cached+output,'从总量扣除已命中的缓存输入，仍包含全部输出。这个数不能换算成费用或账号额度。'],
+  cached:['缓存命中的输入',([,cached])=>cached,'这部分已计入输入。缓存受运行顺序和环境影响，命中多不等于花费高。'],
+  output:['仅输出',([,,output])=>output,'包含模型输出的文本、工具请求和计入输出的推理 token。']
+};
+function benchRows(metric) {
+  const calc=measures[metric][1],sums=[0,0,0];
+  const rows=shortcuts.map(route=>{
+    const values=routeBench.rows[route.name].map(calc);
+    values.forEach((value,i)=>sums[i]+=value);
+    return [route.label,values];
+  });
+  return [...rows,['合计',sums]];
+}
+function renderBench(metric) {
+  const rows=benchRows(metric);
+  const [plain,old,current]=rows.at(-1)[1];
+  const diff=n=>!n?'无法比较':current===n?'持平':(current>n?'多 ':'少 ')+(Math.abs(current-n)*100/n).toFixed(1)+'%';
+  $('#bench-table tbody').innerHTML=rows.map(([name,values])=>`<tr><th scope="row">${name}</th>${values.map(n=>`<td>${n.toLocaleString('en-US')}</td>`).join('')}</tr>`).join('');
+  $('#bench-result').textContent=`新版合计比直接提问${diff(plain)}，比旧版${diff(old)}。`;
+  $('#bench-caption').textContent=measures[metric][2];
+}
 function openLab(start='reduce') {
   modal('省 Token 工具','Layers',`<div class="detail-tabs lab-tabs" role="group" aria-label="省 Token 工具">
     <button data-lab="reduce">题录精简</button><button data-lab="routes">新手路线</button><button data-lab="tips">提问技巧</button>
@@ -34,9 +58,21 @@ function openLab(start='reduce') {
       <p class="hint">只按标题判断可能遗漏重要研究。结果用于安排阅读顺序，正式纳入或排除需核对原文。</p>
     </section>
     <section id="routes" class="lab-section" hidden>
-      <p class="lab-help">点任一步可复制指令。经常用这套流程，可以只装这条路线。</p>
+      <p class="lab-help">只用一次，点下方步骤复制短指令即可。需要反复按同一套标准整理材料，再考虑安装。</p>
+      <details class="bench" ${start==='benchmark'?'open':''}>
+        <summary>用 Skill 更省吗？看 5 条路线的实测</summary>
+        <p>每条路线用同一份虚构材料，分别直接提问、调用旧版和新版。每种各跑一次。</p>
+        <label>统计范围<select id="bench-mode">${Object.entries(measures).map(([id,[label]])=>`<option value="${id}">${label}</option>`).join('')}</select></label>
+        <table id="bench-table"><caption class="sr-only">5 条路线的 token 用量对比</caption>
+          <thead><tr><th scope="col">任务</th><th scope="col">直接问</th><th scope="col">旧版</th><th scope="col">新版</th></tr></thead><tbody></tbody>
+        </table>
+        <strong id="bench-result" aria-live="polite"></strong>
+        <p id="bench-caption"></p>
+        <p>${routeBench.date} · Codex · ${routeBench.model}<br>本次简单任务直接提问用量最低。实际消耗随材料、模型与工具调用变化。</p>
+        ${link('https://github.com/liuye-collab/yanxidao/tree/main/benchmarks','查看题目、原回答和统计方法')}
+      </details>
       ${shortcuts.map((r,i)=>`
-      <details class="route" ${i===1?'open':''}><summary>${r.title}</summary><p>${r.plan}</p>
+      <details class="route" ${i===1&&start!=='benchmark'?'open':''}><summary>${r.title}</summary><p>${r.plan}</p>
       <div class="path-steps">${r.ids.map((key,j)=>`<button data-route="${key}"><span>${j+1}</span>${byId(key).title}</button>`).join('')}</div>
       <div class="route-actions">
         <button class="btn primary" data-download-route="${i}">${icon('Download',16)}下载路线包（${r.ids.length} 步）</button>
@@ -79,7 +115,9 @@ function openLab(start='reduce') {
       b.focus({preventScroll:true});
     });
   });
-  switchTab(start);
+  $('#bench-mode').onchange=e=>renderBench(e.target.value);
+  renderBench('total');
+  switchTab(start==='benchmark'?'routes':start);
   const input=$('#records'),topic=$('#topic'),out=$('#record-output');
   let backup=null;
   function update() {

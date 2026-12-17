@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const context={Blob,TextEncoder};
-const inputs=['icons','catalog','counts','sources','license','bundle','provenance','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
-const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,entryCounts,routeEntries,zipEntries,fillPrompt,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks,relatedFile,localFile,sourceStats,sourceSections,sourceCSV})',context);
+const inputs=['icons','catalog','counts','benchmark','sources','license','bundle','provenance','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
+const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,benchRows,measures,tokenCounts,entryCounts,routeEntries,zipEntries,fillPrompt,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks,relatedFile,localFile,sourceStats,sourceSections,sourceCSV})',context);
 const {skills,sources,tokenCounts}=api;
 const license=readFileSync('LICENSE','utf8');
 assert.match(license,/^MIT License\n\nCopyright \(c\) 2026 liuye-collab\n/);
@@ -29,6 +29,14 @@ assert.deepEqual(new Set(skills.map(s=>s.source)),new Set(Object.keys(sources)))
 for(const [,icon] of api.groups)assert.ok(api.shapes[icon]);
 assert.equal(shortcuts.length,5);
 assert.equal(api.tricks.length,8);
+for(const metric of Object.keys(api.measures)){
+  const rows=api.benchRows(metric);
+  assert.equal(rows.length,6);
+  for(let i=0;i<3;i++)assert.equal(rows.at(-1)[1][i],rows.slice(0,-1).reduce((sum,row)=>sum+row[1][i],0));
+}
+for(const [i,[,total]] of api.benchRows('total').entries()){
+  total.forEach((n,j)=>assert.equal(n,api.benchRows('uncached')[i][1][j]+api.benchRows('cached')[i][1][j]));
+}
 const routeNames=new Set(shortcuts.map(route=>route.name));
 assert.equal(routeNames.size,shortcuts.length);
 assert.equal(api.fillPrompt('【主题】和【资料】',['$&【原文】','  ']),'$&【原文】和【资料】');
@@ -44,11 +52,12 @@ for(const route of shortcuts){
   const folder=route.name+'/';
   const menu=entries.get(folder+'SKILL.md');
   assert.ok(menu.startsWith('---\nname: '+route.name+'\n'));
-  assert.ok(menu.includes(route.plan));
+  assert.ok(menu.includes(route.label));
   assert.equal(entries.get(folder+'LICENSE.md'),license);
   assert.deepEqual([...menu.matchAll(/\(references\/([\w-]+)\.md\)/g)].map(m=>m[1]),Array.from(route.ids));
   for(const id of route.ids){
     const task=researchSkills.find(s=>s.id===id);
+    assert.ok(task.brief && menu.includes(task.brief),id);
     const ref=entries.get(folder+'references/'+id+'.md');
     for(const field of ['prompt','rules','format','check','tip']) assert.ok(ref.includes(task[field]),id+' '+field);
   }

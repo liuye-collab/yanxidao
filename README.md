@@ -6,6 +6,14 @@
 
 [![研习岛的文献检索、标题摘要初筛、论文精读和组会汇报等技能](media/preview.png)](https://liuye-collab.github.io/yanxidao/)
 
+## 怎样用更省
+
+[查看 5 条路线的实测](https://liuye-collab.github.io/yanxidao/#benchmark) · [题目、原回答与复算方法](benchmarks/README.md)
+
+用同一组虚构材料在 Codex 中分别直接提问、调用旧版与新版。5 道单轮题合计，直接问 69,027 个 token，旧版 144,100 个，新版 71,737 个。新版较旧版少 50.2%，扣除命中缓存的输入后少 13.0%。新版比直接问多 3.9%。这些结果仅适用于本次练习，无法折算成账号额度。
+
+只做一次、要求清楚时，优先点任务复制短指令。需要反复按同一格式整理材料时再考虑安装路线包。新版把常规要求放在技能入口，只有需要更多细则时才打开对应说明。
+
 ## 拿三条题录试一次
 
 1. 在「省 Token 工具」里点「试用虚构示例」，研究问题是大学生的运动习惯与睡眠质量。用自己的材料时可粘贴 RIS 题录，也可以每篇第一行写标题，接着写摘要，两篇之间空一行。
@@ -40,7 +48,7 @@
 | 把阅读笔记整理成综述 | 对照表、研究脉络、综述提纲、引文核对 | [`$yx-write-review`](skills/yx-write-review/SKILL.md) |
 | 准备组会 | 精读、文献对照表、汇报提纲 | [`$yx-group-meeting`](skills/yx-group-meeting/SKILL.md) |
 
-每条路线把已有任务组合成一个可安装的中文 Skill。已装 60 项合一版的同学直接用 `$yx-study` 就行。以文献路线为例，按 o200k_base 计算，它的 `SKILL.md` 为 308 个输入 token，60 项合一版的入口文件为 1,083 个。这里只比较入口文件，不含具体任务说明、论文材料、工具调用和回答。
+每条路线把已有任务组合成一个可安装的中文 Skill。已装 60 项合一版的同学直接用 `$yx-study` 就行。以文献路线为例，按 o200k_base 计算，它的 `SKILL.md` 为 297 个输入 token，60 项合一版的入口文件为 1,083 个。这里只比较入口文件，不含具体任务说明、论文材料、工具调用和回答。
 
 ## 在 Codex 里反复使用
 
@@ -83,6 +91,7 @@
 ```sh
 node scripts/check.mjs
 node scripts/skill.mjs
+node scripts/benchmark.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
