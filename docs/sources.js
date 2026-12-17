@@ -146,5 +146,306 @@ const sources = {
     "ref": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
     "note": "先给出研究设计、效应量依据与目标功效。计算需 Python 3.12+、statsmodels、SciPy 等统计库。",
     "url": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/statistical-power"
+  },
+  "database-comparison-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/literature/search/database-comparison-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "对比学科覆盖和检索字段，选库时还需确认学校的订阅范围。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/literature/search/database-comparison-guide"
+  },
+  "boolean-search-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/literature/search/boolean-search-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "对照布尔运算、截词和邻近检索示例检查英文检索式，语法需到目标数据库试跑。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/literature/search/boolean-search-guide"
+  },
+  "citation-chaining-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/literature/search/citation-chaining-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "从种子文献追溯参考文献和后续引用，引用关系本身不能证明观点成立。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/literature/search/citation-chaining-guide"
+  },
+  "zoplicate-dedup-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/literature/metadata/zoplicate-dedup-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍在 Zotero 里借助 Zoplicate 查重。合并前备份文献库，并核对预印本与发表版。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/literature/metadata/zoplicate-dedup-guide"
+  },
+  "systematic-review-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/deep-research/systematic-review-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "包含全文筛选和排除理由记录，正式综述须按方案由研究者独立复核。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/deep-research/systematic-review-guide"
+  },
+  "pyzotero": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/pyzotero",
+    "ref": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+    "note": "用 Python 客户端管理 Zotero 条目、集合和标签。优先只读，修改前备份，切勿把密钥发给模型。",
+    "url": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pyzotero"
+  },
+  "scoping-review-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/deep-research/scoping-review-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "比较范围综述和系统综述，帮助判断梳理研究分布与回答具体问题各适合哪种方法。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/deep-research/scoping-review-guide"
+  },
+  "paper-reading-assistant": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/paper-review/paper-reading-assistant",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "提供分轮阅读和结构化笔记模板。摘录的页码、数字和结论需要回原文核对。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/paper-review/paper-reading-assistant"
+  },
+  "scientify-idea-generation": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/methodology/scientify-idea-generation",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "从已有文献整理潜在研究缺口，可能依赖其他检索工具。局部材料中没找到的方向仍需补检。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/methodology/scientify-idea-generation"
+  },
+  "questionnaire-design-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/analysis/wrangling/questionnaire-design-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "涵盖问卷措辞、量表选项和试填流程，具体题目要结合研究对象试填后再调整。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/analysis/wrangling/questionnaire-design-guide"
+  },
+  "qualitative-research-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/methodology/qualitative-research-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍半结构化访谈提纲、抽样和分析方法。使用访谈材料前先确认授权并脱敏。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/methodology/qualitative-research-guide"
+  },
+  "aer-preregistration": {
+    "repo": "brycewang-stanford/AER-Skills",
+    "path": "skills/aer-preregistration",
+    "ref": "99e1672550a3859a3378048b75a13cde849f03cc",
+    "note": "面向经济学研究，梳理预分析计划、主要假设和偏离方案的报告方式。登记仍需本人完成。",
+    "url": "https://github.com/brycewang-stanford/AER-Skills/tree/99e1672550a3859a3378048b75a13cde849f03cc/skills/aer-preregistration"
+  },
+  "data-cleaning-pipeline": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/analysis/wrangling/data-cleaning-pipeline",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "数据清理流程包含重复行和近似记录排查，删除前要区分重复录入与多次测量。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/analysis/wrangling/data-cleaning-pipeline"
+  },
+  "missing-data-handling": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/analysis/wrangling/missing-data-handling",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍缺失模式、处理选项和报告要点。不能只看一张表就认定缺失机制。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/analysis/wrangling/missing-data-handling"
+  },
+  "data-anomaly-detection": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/analysis/statistics/data-anomaly-detection",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "提供单变量和多变量异常检测示例，标记异常后还需回查原始记录。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/analysis/statistics/data-anomaly-detection"
+  },
+  "survey-data-processing": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/analysis/wrangling/survey-data-processing",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "包含问卷反向计分和合成分数示例。正式计分以所用量表版本的说明为准。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/analysis/wrangling/survey-data-processing"
+  },
+  "grounded-theory-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/methodology/grounded-theory-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍扎根理论中的分阶段编码和备忘录。先确认方法适用，再用脱敏文本试编码。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/methodology/grounded-theory-guide"
+  },
+  "python-reproducibility-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/tools/code-exec/python-reproducibility-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍 Python 环境、依赖版本和笔记本的整理方法。复现是否成功需实际重跑核对。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/tools/code-exec/python-reproducibility-guide"
+  },
+  "academic-writing-refiner": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/writing/polish/academic-writing-refiner",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "针对学术英语检查中式表达、语法和行文精度。润色后要核对专业词和论证力度。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/writing/polish/academic-writing-refiner"
+  },
+  "abstract-writing-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/writing/composition/abstract-writing-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "对照结构式与非结构式摘要整理研究目的、方法和发现，字数及小标题以目标期刊要求为准。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/writing/composition/abstract-writing-guide"
+  },
+  "research-proposal": {
+    "repo": "luwill/research-skills",
+    "path": "research-proposal",
+    "ref": "5e5add4826376ea6ba4371975a4f7c7e1e1f8533",
+    "note": "面向中英文研究计划和开题报告，支持从已有文献梳理问题、方法和进度。完整检索可能依赖其他工具。",
+    "url": "https://github.com/luwill/research-skills/tree/5e5add4826376ea6ba4371975a4f7c7e1e1f8533/research-proposal"
+  },
+  "introduction-writing-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/writing/composition/introduction-writing-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "用 CARS 模型组织研究背景、研究缺口与本文目的。关于既有工作的判断需要文献依据。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/writing/composition/introduction-writing-guide"
+  },
+  "methods-section-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/writing/composition/methods-section-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "按学科梳理方法段的结构与可复现信息。只填写真实执行过的步骤，缺失参数须回查记录。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/writing/composition/methods-section-guide"
+  },
+  "aer-paper-body": {
+    "repo": "brycewang-stanford/AER-Skills",
+    "path": "skills/aer-paper-body",
+    "ref": "99e1672550a3859a3378048b75a13cde849f03cc",
+    "note": "以经济学实证稿件为例介绍如何组织主要结果、机制和稳健性分析。表中的数字需逐项核对。",
+    "url": "https://github.com/brycewang-stanford/AER-Skills/tree/99e1672550a3859a3378048b75a13cde849f03cc/skills/aer-paper-body"
+  },
+  "discussion-writing-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/writing/composition/discussion-writing-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍如何解释结果、与前人工作对照和说明局限，推论范围要与研究设计一致。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/writing/composition/discussion-writing-guide"
+  },
+  "figure-table-audit": {
+    "repo": "scdenney/open-science-skills",
+    "path": "codex/figure-table-audit",
+    "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
+    "note": "检查图表引用、编号、注释及与正文的一致性。无法从图中确认的数值需回查原始表格。",
+    "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/figure-table-audit"
+  },
+  "scientific-slides": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/scientific-slides",
+    "ref": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+    "note": "介绍科研报告的页序、配图和演示文稿制作。部分图像流程依赖外部服务，未公开材料须先确认授权。",
+    "url": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-slides"
+  },
+  "latex-posters": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/latex-posters",
+    "ref": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+    "note": "用 LaTeX 安排学术海报的多栏布局和图文，编译成稿需安装对应工具与模板。",
+    "url": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/latex-posters"
+  },
+  "journal-selection": {
+    "repo": "regisely/superpapers",
+    "path": "skills/journal-selection",
+    "ref": "805a9a7369d57f01b67732645175ad0b7a8a3f23",
+    "note": "围绕稿件比较目标期刊和投稿策略，范围与政策需回期刊官网核对，推荐不代表录用概率。",
+    "url": "https://github.com/regisely/superpapers/tree/805a9a7369d57f01b67732645175ad0b7a8a3f23/skills/journal-selection"
+  },
+  "venue-templates": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/venue-templates",
+    "ref": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+    "note": "支持按目标期刊或会议筛选模板并核查格式。内置模板要与最新官方指南比对。",
+    "url": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/venue-templates"
+  },
+  "aer-submission": {
+    "repo": "brycewang-stanford/AER-Skills",
+    "path": "skills/aer-submission",
+    "ref": "99e1672550a3859a3378048b75a13cde849f03cc",
+    "note": "以美国经济学会旗下期刊为例，梳理何时附投稿信及应说明的事项。其他期刊需另查要求。",
+    "url": "https://github.com/brycewang-stanford/AER-Skills/tree/99e1672550a3859a3378048b75a13cde849f03cc/skills/aer-submission"
+  },
+  "review-response-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/paper-review/review-response-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍逐条回复审稿意见的方法。每项修改和页码要与实际修订稿相符，未完成的工作如实说明。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/paper-review/review-response-guide"
+  },
+  "scientific-writing": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/scientific-writing",
+    "ref": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+    "note": "涵盖作者贡献、CRediT 角色和披露记录。贡献分类不能单独决定署名，各作者需共同确认。",
+    "url": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-writing"
+  },
+  "brainstorm": {
+    "repo": "regisely/superpapers",
+    "path": "skills/brainstorm",
+    "ref": "805a9a7369d57f01b67732645175ad0b7a8a3f23",
+    "note": "评估研究问题、数据可得性和识别策略，偏实证研究。可取得的数据范围要另行确认。",
+    "url": "https://github.com/regisely/superpapers/tree/805a9a7369d57f01b67732645175ad0b7a8a3f23/skills/brainstorm"
+  },
+  "survey-design": {
+    "repo": "scdenney/open-science-skills",
+    "path": "codex/survey-design",
+    "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
+    "note": "面向问卷研究，帮助把构念对应到可测题项与量表，具体指标仍需评估适用性。",
+    "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/survey-design"
+  },
+  "methods-reporting": {
+    "repo": "scdenney/open-science-skills",
+    "path": "codex/methods-reporting",
+    "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
+    "note": "从方法报告规范倒查目标总体、抽样框、招募过程和无应答风险，主要针对实验研究。",
+    "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/methods-reporting"
+  },
+  "codebook": {
+    "repo": "quarcs-lab/project20XXy",
+    "path": "legacy/skills/codebook",
+    "ref": "aaf589d9736fc27b4cc55f3c6300edafaefd2de0",
+    "note": "基于 Python 从数据表提取字段类型和描述统计，变量含义需人工补录。此技能位于原项目的旧版目录。",
+    "url": "https://github.com/quarcs-lab/project20XXy/tree/aaf589d9736fc27b4cc55f3c6300edafaefd2de0/legacy/skills/codebook"
+  },
+  "interpret-results": {
+    "repo": "quarcs-lab/project20XXy",
+    "path": "legacy/skills/interpret-results",
+    "ref": "aaf589d9736fc27b4cc55f3c6300edafaefd2de0",
+    "note": "侧重回归结果中的系数、区间和模型设置。此技能位于原项目的旧版目录，解释时仍需结合研究设计。",
+    "url": "https://github.com/quarcs-lab/project20XXy/tree/aaf589d9736fc27b4cc55f3c6300edafaefd2de0/legacy/skills/interpret-results"
+  },
+  "hypothesis-testing-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/analysis/statistics/hypothesis-testing-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "提供效应量与置信区间的报告示例。实际意义应结合指标单位和学科背景判断。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/analysis/statistics/hypothesis-testing-guide"
+  },
+  "parsifal-slr-guide": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/research/methodology/parsifal-slr-guide",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍在 Parsifal 按标题、摘要和全文分阶段筛选的方法。使用平台前确认题录能否上传，筛选决定需人工复核。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/methodology/parsifal-slr-guide"
+  },
+  "literature-review-writing": {
+    "repo": "wentorai/research-plugins",
+    "path": "skills/writing/composition/literature-review-writing",
+    "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
+    "note": "介绍如何建立文献矩阵与主题索引，表中信息应按篇保留出处并回原文核实。",
+    "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/writing/composition/literature-review-writing"
+  },
+  "peer-review": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/peer-review",
+    "ref": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+    "note": "包含抽样、分配、盲法、失访与缺失的审读要点。只能处理获准使用的稿件，正式偏倚评估仍需选用匹配的工具。",
+    "url": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/peer-review"
+  },
+  "data-management-plan": {
+    "repo": "scdenney/open-science-skills",
+    "path": "codex/data-management-plan",
+    "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
+    "note": "聚焦个人数据、同意范围、去标识化和共享计划。例子偏欧洲资助项目，具体伦理要求要向所在机构确认。",
+    "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/data-management-plan"
   }
 };

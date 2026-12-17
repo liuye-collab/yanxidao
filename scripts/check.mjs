@@ -4,17 +4,41 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const context={Blob,TextEncoder};
-const inputs=['icons','catalog','counts','sources','bundle'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
-const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,packEntries,skillZip,filledExample})',context);
+const inputs=['icons','catalog','counts','sources','bundle','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
+const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks})',context);
 const {skills,sources,tokenCounts}=api;
 const ids=new Set(skills.map(s=>s.id));
 assert.equal(ids.size,skills.length);
+const {researchSkills, researchGroups, parseRecords, recordText, shortcuts} = api;
+assert.equal(researchSkills.length,60);
+assert.deepEqual(Array.from(researchGroups,g=>researchSkills.filter(s=>s.group===g).length),[12,15,14,10,9]);
+for(const [,icon] of api.groups)assert.ok(api.shapes[icon]);
+assert.equal(shortcuts.length,5);
+assert.equal(api.tricks.length,8);
+for(const route of shortcuts)for(const id of route.ids)assert.ok(researchSkills.some(s=>s.id===id),id);
+assert.equal(parseRecords('  ').length,0);
+const plain=parseRecords('标题：第一篇\r\n摘要：测试\r\n\r\nTitle: Another paper\nAbstract: Some text');
+assert.equal(plain.length,2);
+assert.equal(plain[1].abstract,'Some text');
+assert.equal(recordText(plain,false),'[1] 第一篇\n[2] Another paper');
+const ris=parseRecords('TY  - JOUR\nT1  - 题名\nTI  - 重复\nN2  - 一行\n下一行\nAU  - 作者\nER  -\nTY  - BOOK\nER  -');
+assert.equal(recordText(ris,true),'[1] 题名｜一行 下一行\n[2] 题名缺失｜摘要缺失');
+const [full,titles,summary]=api.demoInputs();
+assert.ok(full.includes('AU  -')&&!summary.includes('AU  -'));
+assert.ok(summary.includes('高校在读学生')&&!titles.includes('高校在读学生'));
+assert.equal(full.split('\n')[0],summary.split('\n')[0]);
+assert.deepEqual(Array.from(api.demoCounts),[496,117,214]);
+const publicMenu=api.packEntries(researchSkills,true);
+assert.doesNotMatch(publicMenu.flat().join(''),/考研|备考|复习/);
+assert.doesNotMatch(readFileSync('docs/index.html','utf8'),/考研|备考|复习/);
 assert.equal(skills.length,Object.keys(tokenCounts).length);
 for (const s of skills) {
   assert.match(s.id,/^[a-z0-9-]+$/);
   assert.ok(api.groups[s.group] && api.shapes[s.icon]);
   assert.equal(s.prompt.match(/【[^】]+】/g).length,s.example.length);
   assert.doesNotMatch(api.filledExample(s),/【|undefined/);
+  assert.ok(s.tip?.length>10);
+  assert.ok(api.packEntries([s],false)[0][1].includes(s.tip));
   const counts=tokenCounts[s.id];
   assert.ok(counts.base[0]>0&&counts.base[1]>counts.base[0]&&counts.example[1]>counts.example[0]);
   if(!s.source) continue;
@@ -23,7 +47,7 @@ for (const s of skills) {
   assert.equal(r.url,'https://github.com/'+r.repo+'/tree/'+r.ref+(r.path==='.'?'':'/'+r.path));
 }
 for(const combine of [true,false]) {
-  for (const batch of [skills,skills.slice(0,1),skills.filter(s=>s.group===2)]){
+  for (const batch of [skills,researchSkills,skills.filter(s=>s.group===1),skills.slice(0,1),skills.filter(s=>s.group===2)]){
     const out=api.packEntries(batch,combine);
     const paths=out.map(([name])=>name);
     assert.equal(new Set(paths).size,batch.length+Number(combine));
@@ -31,7 +55,7 @@ for(const combine of [true,false]) {
       assert.ok(!path.includes('..'));
       assert.doesNotMatch(content,/undefined|TODO/);
       if(path.endsWith('SKILL.md'))assert.ok(content.startsWith('---\nname: '+path.split('/')[0]+'\n'));
-      for(const [,ref] of content.matchAll(/\((references\/[^)]*)\)/g))assert.ok(paths.includes('yx-study/'+ref));
+      for(const [,ref] of content.matchAll(/\((references\/[^)]*)\)/g))assert.ok(paths.includes(path.split('/')[0]+'/'+ref));
     }
     const zip=Buffer.from(await api.skillZip(batch,combine).arrayBuffer());
     assert.equal(zip.readUInt32LE(0),0x04034b50);
@@ -41,4 +65,4 @@ for(const combine of [true,false]) {
 assert.throws(()=>api.skillZip([]));
 assert.throws(()=>api.skillZip([skills[0],skills[0]]));
 assert.throws(()=>api.skillZip([{...skills[0],id:'../bad'}]));
-console.log('Catalog, examples, GitHub paths, icons, counts and archive structure OK.');
+console.log('Catalog, routes, RIS and plain text parsing, tips, examples, GitHub paths, icons, counts and ZIP structure OK.');

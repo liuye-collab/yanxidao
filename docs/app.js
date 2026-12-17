@@ -21,7 +21,7 @@ function remember(key,value) {
 function favorites() {
   try {return new Set(JSON.parse(readPreference('saved')).filter(id=>byId(id)))} catch {return new Set()}
 }
-const state = {saved:favorites(), collection:location.hash==='#saved', category:0, view:readPreference('view')==='list'?'list':'grid'};
+const state = {saved:favorites(), collection:false, study:false, category:0, view:readPreference('view')==='list'?'list':'grid'};
 let feedbackTimer;
 function toast(message) {
   const el=$('#toast');
@@ -66,7 +66,7 @@ function download(items,combine=false) {
   const a=document.createElement('a');
   const url=URL.createObjectURL(skillZip(items,combine));
   a.href=url;
-  a.download=combine?'yx-study.zip':(items.length===1?skillName(items[0]):'yanxidao-'+items.length+'-skills')+'.zip';
+  a.download=combine?bundleName(items)+'.zip':(items.length===1?skillName(items[0]):'yanxidao-'+items.length+'-skills')+'.zip';
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),25000);
   toast('已发起下载，解压后按安装说明放入技能目录');
@@ -101,7 +101,12 @@ function searchRank(row,phrase) {
 }
 function matches() {
   const phrase=normalize(query.value);
-  let found=index.filter(({s})=>(!state.collection || state.saved.has(s.id))&&(!state.category||s.group===state.category))
+  const studyQuery=/考研|备考|复习|复试|错题|背诵|解题|学习计划|kaoyan|exam planner/.test(phrase);
+  let found=index.filter(({s})=>{
+    if(state.collection && !state.saved.has(s.id))return false;
+    if(state.category)return s.group===state.category;
+    return s.group!==1 || state.collection || studyQuery;
+  })
     .map(row=>({...row,rank:searchRank(row,phrase)})).filter(r=>r.rank);
   const mode=$('#sort').value;
   found.sort((a,b)=> {
@@ -131,26 +136,26 @@ function render() {
   $('#fav-count').textContent=state.saved.size;
   $('#fav-count').hidden=!state.saved.size;
   $('#saved').setAttribute('aria-current',state.collection?'page':'false');
-  $('#explore').setAttribute('aria-current',state.collection?'false':'page');
+  $('#explore').setAttribute('aria-current',state.collection || state.study?'false':'page');
   $('#clear').hidden=!query.value;
   $('#category').value=state.category;
-  $('#filters').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===state.category));
+  $('#filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.group)===state.category));
   $$('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view));
   $('#cards').className=state.view;
   $('#cards').innerHTML=found.map(card).join('');
   $('#result-bar').hidden=!state.collection&&!state.category&&!hasQuery;
-  $('#result-bar button').hidden=!state.category&&!hasQuery;
+  $('#result-bar button').hidden=(!state.category||state.study)&&!hasQuery;
   $('#status').textContent=[state.collection?'我的收藏':'',state.category?groups[state.category][0]:'',hasQuery?'“'+query.value.trim()+'”':'',found.length+' 个技能'].filter(Boolean).join(' · ');
   $('#count').textContent='找到 '+found.length+' 个技能';
   $('#empty').hidden=found.length>0;
   if(!found.length){
     const blank=state.collection&&!state.saved.size;
     $('#empty').innerHTML=blank ? `${icon('Bookmark',34)}<h2>还没有收藏技能</h2><p>点技能卡片右上角的书签，常用技能就会保存在这个浏览器里。</p><a href="#explore" class="btn primary">去技能广场</a>`
-      : `${icon('SearchX',34)}<h2>没找到匹配的技能</h2><p>试试更短的关键词，比如「复习」或「论文」。</p><button data-action="reset" class="btn subtle">清除筛选</button>`;
+      : `${icon('SearchX',34)}<h2>没找到匹配的技能</h2><p>试试更短的关键词，比如「选题」或「论文」。</p><button data-action="reset" class="btn subtle">清除筛选</button>`;
   }
 }
 function resetFilters() {
-  query.value='';state.category=0;$('#sort').value='featured';render();
+  query.value='';state.category=state.study?1:0;$('#sort').value='featured';render();
 }
 function toggleSave(s,button) {
   const id=s.id, was=state.saved.has(id);
@@ -195,10 +200,14 @@ function optionsHeader(s) {
     ${s.source?'<button data-detail="source">GitHub 来源</button>':''}
   </div><div id="tab-content"></div>`;
 }
-let activeSkill, draft, selection;
-function detail(s,tab='prompt') {
+let activeSkill, draft, selection, packPool;
+function detail(s,tab='prompt',returnToLab) {
   activeSkill=s; draft={text:s.prompt,example:false,full:false};
   modal(s.title,s.icon,optionsHeader(s),s);
+  if(returnToLab){
+    $('.dialog-body').insertAdjacentHTML('afterbegin','<button class="link back-lab">‹ 返回新手路线</button>');
+    $('.back-lab').onclick=returnToLab;
+  }
   showTab(tab);
 }
 function showTab(tab) {
@@ -206,11 +215,12 @@ function showTab(tab) {
   $$('[data-detail]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.detail===tab));
   if(tab==='prompt'){
     wrap.innerHTML=`<div class="row"><label for="prompt-text">编辑指令</label><button class="link" data-action="example">填入示例</button></div>
-      <textarea id="prompt-text" rows="5" spellcheck="false"></textarea>
+      <textarea id="prompt-text" rows="4" spellcheck="false"></textarea>
       <div class="row instruction-options"><label><input type="checkbox" id="full">附加详细要求</label><small id="length"></small></div>
       <div id="rules" hidden>${s.rules}</div>
       <small class="meter-note" id="meter"></small>
-      <p class="hint">替换【】里的内容，再粘贴到 ChatGPT 等对话框。只在本页编辑，不会发送给 AI。</p>
+      <div class="tip-box"><strong>${icon('Lightbulb',17)}省 Token 技巧</strong>${esc(s.tip)}</div>
+      <p class="hint">把【】换成你的材料，再复制到 AI 对话框。</p>
       <button class="btn primary wide" data-action="copy-prompt">${icon('Copy',17)}复制指令</button>`;
     $('#prompt-text').value=draft.text;
     $('#full').checked=draft.full;
@@ -245,36 +255,42 @@ function updateDraft() {
   $('[data-action=copy-prompt]').disabled=!draft.text.trim();
 }
 function pack() {
-  selection=new Set(matches().map(s=>s.id));
+  const visible=matches();
+  const withStudy=state.study || state.collection || visible.some(s=>s.group===1);
+  packPool=withStudy ? skills : researchSkills;
+  selection=new Set(visible.map(s=>s.id));
   modal('下载技能包','Package',`<p class="lead">选择要装到本地 Codex 的中文技能。可合成一个入口，也可分别安装。包内只有 Markdown 文本。</p>
     <div class="pick">
-      <button data-pick="all">全选</button><button data-pick="visible">当前结果</button><button data-pick="saved">我的收藏</button><button data-pick="none">清空</button>
-    </div><div class="checklist">${groups.slice(1).map(([g],i)=>`<fieldset><legend>${g}</legend>
-    ${skills.filter(s=>s.group===i+1).map(s=>`<label><input type="checkbox" value="${s.id}">${s.title}</label>`).join('')}</fieldset>`).join('')}</div>
-    <label class="combine"><input id="combine" type="checkbox">合为一个技能，用 <code>$yx-study</code> 调用</label>
+      <button data-pick="all">全部科研</button><button data-pick="visible">当前结果</button><button data-pick="saved">我的收藏</button><button data-pick="none">清空</button>
+    </div><div class="checklist">${[...(withStudy?[1]:[]),...researchGroups].map(i=>`<fieldset><legend>${groups[i][0]}</legend>
+    ${packPool.filter(s=>s.group===i).map(s=>`<label><input type="checkbox" value="${s.id}">${s.title}</label>`).join('')}</fieldset>`).join('')}</div>
+    <label class="combine"><input id="combine" type="checkbox" checked>合为一个技能，用 <code id="call-name"></code> 调用</label>
     <details><summary>如何安装和调用？</summary>${installSteps}</details>
     <button class="btn primary wide" data-action="bundle"></button>`);
   updatePack();
 }
 function updatePack(){
   $$('.checklist input').forEach(c=>c.checked=selection.has(c.value));
+  $('#call-name').textContent='$'+bundleName(skills.filter(s=>selection.has(s.id)));
   $('[data-action=bundle]').disabled=!selection.size;
   $('[data-action=bundle]').innerHTML=icon('Download',18)+'下载所选技能包（'+selection.size+'）';
 }
 function sumTokens(level) {
-  return skills.reduce((sum,s)=>sum+tokenCounts[s.id].base[level],0).toLocaleString('en-US');
+  return researchSkills.reduce((sum,s)=>sum+tokenCounts[s.id].base[level],0).toLocaleString('en-US');
 }
 function guide(about=false){
   const basics=`<h3>只用 ChatGPT 对话</h3>
     <p>在技能卡片上点「复制指令」，把【】里的文字换成自己的情况后发送。点卡片标题还能填入示例、编辑指令或附加详细要求。</p>
     <button class="btn subtle" data-action="try-one">${icon('MousePointerClick',17)}试一下论文精读</button>
+    <h3>第一次做科研，从哪里开始？</h3><p>按手头的任务选择新手路线。文献多时，先用题录精简工具保留题名和摘要，检查后再复制。</p>
+    <button class="btn subtle" data-action="routes">看新手路线</button> <button class="btn subtle" data-action="lab">试用题录精简</button>
     <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「下载安装」。想一次选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
-    <p>例如，单独安装复习规划后输入 <code>$yx-exam-planner 我还有 20 天，每天 2 小时复习考研数学，积分是弱项。</code></p>`;
-  const usage=`<h3>免费版和 Plus 可以用吗？</h3><p>能使用文字对话就能粘贴指令。Free 和 Plus 均包含 Codex，具体额度和功能因套餐、客户端和工作区而异。普通对话中未必有自定义 Skills 安装入口。</p>
+    <p>例如，单独安装论文精读助手后输入 <code>$yx-paper-reader 我想看懂这项研究怎么测量睡眠质量，下面是方法段……</code></p>`;
+  const usage=`<h3>免费版和 Plus 可以用吗？</h3><p>能使用文字对话就能粘贴指令。自定义技能安装入口、可用功能和额度取决于套餐与客户端。</p>
     <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p>
-    <p>卡片标注精简模板的输入 token 数。本站用 ${link('https://github.com/openai/tiktoken','tiktoken')} 的 o200k_base 编码逐条计算。${skills.length} 条默认模板合计 ${sumTokens(0)} 个输入 token，全部附加详细要求后为 ${sumTokens(1)} 个。此对比仅涉及本站两种文本，不含模型回答、技能加载和后续对话，不能换算成账号额度。</p>
+    <p>卡片标注精简模板的输入 token 数。本站用 ${link('https://github.com/openai/tiktoken','tiktoken')} 的 o200k_base 编码逐条计算。${researchSkills.length} 条科研模板合计 ${sumTokens(0)} 个输入 token，全部附加详细要求后为 ${sumTokens(1)} 个。此对比仅涉及本站两种文本，不含模型回答、技能加载和后续对话，不能换算成账号额度。</p>
     <p class="links">${link(gptURL,'ChatGPT 技能说明')} ${link(planURL,'Codex 套餐与用量')} ${link(guideURL,'技能目录与安装')}</p>`;
-  const credits=`<h3>中文包和 GitHub 项目</h3><p>研习岛收录 ${skills.length} 个自行编写的中文任务，其中 ${Object.keys(sources).length} 个附相关 GitHub 技能和固定提交。点卡片标题查看对应来源。GitHub 版本可能需要联网、软件或额外额度，请按项目许可使用。</p>
+  const credits=`<h3>中文包和 GitHub 项目</h3><p>研习岛收录 ${researchSkills.length} 个自行编写的中文科研任务，其中 ${researchSkills.filter(s=>s.source).length} 个附相关 GitHub 技能和固定提交。点卡片标题查看对应来源。GitHub 版本可能需要联网、软件或额外额度，请按项目许可使用。</p>
     <h3>数据与收藏</h3><p>本网站不接收你的论文、账号或密钥。收藏和界面偏好仅保存在当前浏览器中。向其他服务提交资料前，请先脱敏并确认有权使用。</p>`;
   modal(about?'来源与额度说明':'使用指南',about?'Info':'BookOpen',`<div class="article">${about ? usage+credits:basics+usage}</div>`);
 }
@@ -289,6 +305,8 @@ function act(action,b) {
     case 'theme':
       document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
       remember('theme',document.documentElement.dataset.theme);themeIcon();break;
+    case 'lab':openLab();break;
+    case 'routes':openLab('routes');break;
     case 'guide':guide();break;
     case 'about':guide(true);break;
     case 'try-one':detail(byId('paper-reader'));break;
@@ -313,13 +331,13 @@ document.addEventListener('click',e=>{
   if(!btn)return;
   const d=btn.dataset;
   if(d.action)act(d.action,btn);
-  else if(d.group!==undefined){state.category=Number(d.group);render()}
+  else if(d.group!==undefined)chooseGroup(Number(d.group));
   else if(d.view){state.view=d.view;remember('view',d.view);render()}
   else if(d.detail){showTab(d.detail)}
   else if(d.pick) {
-    const pool={all:skills,visible:matches(),saved:skills.filter(s=>state.saved.has(s.id)),none:[]};
+    const pool={all:researchSkills,visible:matches(),saved:packPool.filter(s=>state.saved.has(s.id)),none:[]};
     selection=new Set(pool[d.pick].map(s=>s.id));updatePack();
-    if(!selection.size&&d.pick==='saved')toast('还没有收藏技能');
+    if(!selection.size&&d.pick==='saved')toast('当前范围内还没有收藏技能');
   }
   else if(btn.closest('.try')) {
     state.category=0;query.value=btn.textContent;render();showResults();
@@ -339,31 +357,52 @@ panel.addEventListener('click',e=>{
   }
 });
 panel.addEventListener('close',()=>{
+  if(['#demo','#routes'].includes(location.hash))history.replaceState(null,'','#explore');
   document.body.classList.remove('modal-open');
   $('#toast').hidden=true;document.body.append($('#toast'));panel.replaceChildren();
 });
-function navigate(saved) {
-  state.collection=saved;resetFilters();window.scrollTo(0,0);
-  $('h1').firstChild.textContent=saved?'收藏的 ':'大学生的 ';
-  $('.hero-copy>p').textContent=saved?'收藏保存在当前浏览器，随时回来复习和使用。':'从考研复习到科研入门，用精简指令减少重复提问。';
-  query.placeholder=saved?'在我的收藏里搜索':'搜索技能、关键词或任务';
+const home={title:$('h1').firstChild.textContent, subtitle:$('.hero-copy>p').textContent, placeholder:query.placeholder};
+function chooseGroup(id){
+  if(state.study && id!==1){
+    history.pushState(null,'','#explore');
+    navigate('#explore');
+  }
+  state.category=id;render();
+}
+function navigate(hash) {
+  const saved=hash==='#saved',study=hash==='#study';
+  state.collection=saved;state.study=study;
+  $('h1').firstChild.textContent=saved?'收藏的 ':study?'更多学习 ':home.title;
+  $('.hero-copy>p').textContent=saved?'收藏保存在当前浏览器，随时回来继续使用。':study?'按学习任务查找短指令，随时从技能广场回到科研工具。':home.subtitle;
+  $('.try').hidden=study;
+  query.placeholder=saved?'在我的收藏里搜索':study?'搜索学习工具':home.placeholder;
+  query.setAttribute('aria-label',query.placeholder);
+  const filters=[0,...researchGroups];
+  if(study)filters.unshift(1);
+  const label=i=>i===0 && saved?'全部收藏':groups[i][0];
+  $('#category').innerHTML=filters.map(i=>`<option value="${i}">${label(i)}</option>`).join('');
+  $('#filters').innerHTML=filters.map(i=>`<button data-group="${i}">${icon(groups[i][1],18)}${label(i)}</button>`).join('');
+  resetFilters();window.scrollTo(0,0);
+  if(hash==='#demo'){
+    openLab();
+    $('#load-sample').click();
+  }else if(hash==='#routes')openLab('routes');
+  else if(panel.open)closeModal();
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');
   if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
   e.preventDefault();
   if(location.hash!==a.hash)history.pushState(null,'',a.hash);
-  navigate(a.hash==='#saved');
+  navigate(a.hash);
 });
-window.addEventListener('hashchange',()=>navigate(location.hash==='#saved'));
+window.addEventListener('hashchange',()=>navigate(location.hash));
 window.addEventListener('storage',e=>{if(e.key==='island.saved'){state.saved=favorites();render()}});
 query.addEventListener('input',e=>{if(!e.isComposing)render()});
 query.addEventListener('compositionend',render);
 $('#search-form').addEventListener('submit',e=>{e.preventDefault();render();showResults()});
 $('#sort').addEventListener('change',render);
-$('#category').innerHTML=groups.map(([label],i)=>`<option value="${i}">${label}</option>`).join('');
-$('#category').addEventListener('change',e=>{state.category=Number(e.target.value);render()});
+$('#category').addEventListener('change',e=>chooseGroup(Number(e.target.value)));
 $$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
-$('#filters').innerHTML=groups.map(([name,g],i)=>`<button data-group="${i}">${icon(g,18)}${name}</button>`).join('');
-$('#total').textContent=skills.length;
-themeIcon();navigate(state.collection);
+$('#total').textContent=researchSkills.length;
+themeIcon();navigate(location.hash);

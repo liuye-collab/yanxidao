@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="研习岛为大学生整理考研复习、文献研读、科研方法、写作与数据分析技能。可复制中文指令，也可按需下载 Codex 技能包。">
-  <title>研习岛 · 大学生的 AI 技能库</title>
+  <meta name="description" content="研习岛为科研新手整理从选题、文献检索到汇报投稿的 AI 技能。用题录精简工具、短指令和分步示例减少重复输入，按需下载中文技能包。">
+  <title>研习岛 · 科研新手的 AI 技能库</title>
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script>try { if (localStorage.getItem('island.theme')==='dark') document.documentElement.dataset.theme='dark' } catch {}</script>
 </head>
 <body>
@@ -16,6 +16,7 @@
       <a href="#explore" class="brand" aria-label="研习岛首页"><img width="39" height="39" src="assets/mark.svg" alt="">研习岛</a>
       <nav aria-label="主导航">
         <a href="#explore" id="explore" aria-current="page">技能广场</a>
+        <button data-action="lab">省 Token 工具</button>
         <a href="#saved" id="saved">我的收藏<span id="fav-count" hidden></span></a>
         <button data-action="guide">使用指南</button>
       </nav>
@@ -30,15 +31,15 @@
     <section class="hero">
       <div class="wrap hero-in">
         <div class="hero-copy">
-          <h1>大学生的 <em>AI 技能库<svg viewBox="0 0 228 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 13Q99 -2 221 9Q233 12 220 14Q119 7 7 18Q-2 18 4 13" fill="#FFCF56"/></svg></em></h1>
-          <p>从考研复习到科研入门，用精简指令减少重复提问。</p>
+          <h1>科研新手的 <em>AI 技能库<svg viewBox="0 0 228 18" aria-hidden="true" preserveAspectRatio="none"><path d="M4 13Q99 -2 221 9Q233 12 220 14Q119 7 7 18Q-2 18 4 13" fill="#FFCF56"/></svg></em></h1>
+          <p>从选题到投稿，60 个科研技能，每个都带省 Token 的方法。</p>
           <form id="search-form" role="search">
             <i data-icon="Search"></i>
-            <input type="search" id="query" autocomplete="off" spellcheck="false" placeholder="搜索技能、关键词或任务" aria-label="搜索技能、关键词或任务">
+            <input type="search" id="query" autocomplete="off" spellcheck="false" placeholder="搜索科研任务，比如「怎么读论文」" aria-label="搜索科研任务，比如「怎么读论文」">
             <button type="button" data-action="clear" class="icon-btn" id="clear" hidden aria-label="清空搜索"><i data-icon="X"></i></button>
             <button type="submit" class="primary btn submit">搜索</button>
           </form>
-          <div class="try"><span>试试搜</span><button>复习计划</button><button>文献检索</button><button>论文精读</button><button>数据分析</button></div>
+          <div class="try"><span>试试搜</span><button>文献检索</button><button>摘要初筛</button><button>论文精读</button><button>组会汇报</button></div>
         </div>
         <div class="art" aria-hidden="true"><img src="assets/cat.webp" width="1080" height="588" alt=""></div>
       </div>
@@ -72,14 +73,16 @@
       <div id="empty" hidden></div>
     </section>
   </main>
-  <footer><div class="wrap"><span>研习岛 · <span id="total"></span> 个中文技能</span><button data-action="guide">使用指南</button><button data-action="about">来源与额度说明</button></div></footer>
+  <footer><div class="wrap"><span>研习岛 · <span id="total"></span> 个科研技能</span><button data-action="guide">使用指南</button><a href="#study">更多学习工具</a><button data-action="about">来源与额度说明</button></div></footer>
   <dialog id="panel" aria-labelledby="dialog-title"></dialog>
   <div id="toast" role="status" aria-live="polite" hidden></div>
-  <script src="icons.js"></script>
-  <script src="catalog.js"></script>
-  <script src="sources.js"></script>
-  <script src="counts.js"></script>
-  <script src="bundle.js"></script>
-  <script src="app.js"></script>
+  <script src="icons.js?v=2"></script>
+  <script src="catalog.js?v=2"></script>
+  <script src="sources.js?v=2"></script>
+  <script src="records.js?v=2"></script>
+  <script src="counts.js?v=2"></script>
+  <script src="bundle.js?v=2"></script>
+  <script src="lab.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

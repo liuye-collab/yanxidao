@@ -20,6 +20,10 @@ ${skill.prompt}
 
 ${skill.rules}
 
+省 Token 技巧
+
+${skill.tip}
+
 默认用中文简洁作答，用户另有指定时按其要求。不要声称做过未执行的检索、计算或核验。
 `;
 }
@@ -31,13 +35,18 @@ const crcTable = Uint32Array.from({length:256}, (_, i) => {
   return n;
 });
 
+function bundleName(items) {
+  return items.length && items.every(s=>s.group===1) ? 'yx-review' : 'yx-study';
+}
+
 function packEntries(items,combine) {
+  const name=bundleName(items);
   if(!combine) return items.map(s=>[skillName(s)+'/SKILL.md',skillFile(s)]);
   const menu=items.map(s=>'- ['+s.title+'](references/'+s.id+'.md)').join('\n');
   const domains=[...new Set(items.map(s=>groups[s.group][0]))].join('、');
   const entry=`---
-name: yx-study
-description: "研习岛学生助手。用户需要${domains}方面的具体学习支持或查找已收录的学习任务时使用。"
+name: ${name}
+description: "研习岛。用户需要${domains}方面的帮助，或查找相关任务时使用。"
 ---
 
 # 研习岛
@@ -48,8 +57,8 @@ description: "研习岛学生助手。用户需要${domains}方面的具体学�
 
 ${menu}
 `;
-  return [['yx-study/SKILL.md',entry], ...items.map(s=>[
-    'yx-study/references/'+s.id+'.md', '# '+s.title+'\n\n'+s.prompt+'\n\n'+s.rules+'\n'
+  return [[name+'/SKILL.md',entry], ...items.map(s=>[
+    name+'/references/'+s.id+'.md', '# '+s.title+'\n\n'+s.prompt+'\n\n'+s.rules+'\n\n省 Token 技巧\n\n'+s.tip+'\n'
   ])];
 }
 
