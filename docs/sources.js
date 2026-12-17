@@ -88,7 +88,7 @@ const sources = {
     "repo": "synthetic-sciences/openscience",
     "path": "backend/cli/skills/databases/pubmed-database",
     "ref": "7980b3352c619f65aba767b175031f6330567c01",
-    "note": "此 GitHub 技能专用于 PubMed。获取题录需要联网访问 PubMed，批量检索受 NCBI 限流，API 密钥可选。",
+    "note": "仅用于 PubMed 检索，获取题录需要网络。此技能的许可字段为 Unknown，使用前请向原项目核实授权。",
     "url": "https://github.com/synthetic-sciences/openscience/tree/7980b3352c619f65aba767b175031f6330567c01/backend/cli/skills/databases/pubmed-database"
   },
   "scientific-critical-thinking": {
@@ -207,7 +207,7 @@ const sources = {
     "repo": "wentorai/research-plugins",
     "path": "skills/research/methodology/scientify-idea-generation",
     "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
-    "note": "从已有文献整理潜在研究缺口，可能依赖其他检索工具。局部材料中没找到的方向仍需补检。",
+    "note": "从已有文献提出研究缺口，仍需检索验证。部分步骤会读取其他工作区资料，先核对访问范围和授权。",
     "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/research/methodology/scientify-idea-generation"
   },
   "questionnaire-design-guide": {
@@ -270,7 +270,7 @@ const sources = {
     "repo": "wentorai/research-plugins",
     "path": "skills/tools/code-exec/python-reproducibility-guide",
     "ref": "bf44b3cd617fa94c8a1b254c5d1987142ca3d631",
-    "note": "介绍 Python 环境、依赖版本和笔记本的整理方法。复现是否成功需实际重跑核对。",
+    "note": "介绍 Python 环境、依赖版本和笔记本整理。部分示例会清空输出目录，勿直接执行，请先备份并检查路径。",
     "url": "https://github.com/wentorai/research-plugins/tree/bf44b3cd617fa94c8a1b254c5d1987142ca3d631/skills/tools/code-exec/python-reproducibility-guide"
   },
   "academic-writing-refiner": {
@@ -326,7 +326,7 @@ const sources = {
     "repo": "scdenney/open-science-skills",
     "path": "codex/figure-table-audit",
     "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
-    "note": "检查图表引用、编号、注释及与正文的一致性。无法从图中确认的数值需回查原始表格。",
+    "note": "检查图表引用、编号、注释及与正文的一致性。无法从图中确认的数值需回查原始表格。原仓库标注 CC BY-NC 4.0，请核对非商业使用等许可条件。",
     "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/figure-table-audit"
   },
   "scientific-slides": {
@@ -389,14 +389,14 @@ const sources = {
     "repo": "scdenney/open-science-skills",
     "path": "codex/survey-design",
     "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
-    "note": "面向问卷研究，帮助把构念对应到可测题项与量表，具体指标仍需评估适用性。",
+    "note": "面向问卷研究，帮助把构念对应到可测题项与量表，具体指标仍需评估适用性。原仓库标注 CC BY-NC 4.0，请核对非商业使用等许可条件。",
     "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/survey-design"
   },
   "methods-reporting": {
     "repo": "scdenney/open-science-skills",
     "path": "codex/methods-reporting",
     "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
-    "note": "从方法报告规范倒查目标总体、抽样框、招募过程和无应答风险，主要针对实验研究。",
+    "note": "从方法报告规范倒查目标总体、抽样框、招募过程和无应答风险，主要针对实验研究。原仓库标注 CC BY-NC 4.0，请核对非商业使用等许可条件。",
     "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/methods-reporting"
   },
   "codebook": {
@@ -445,7 +445,42 @@ const sources = {
     "repo": "scdenney/open-science-skills",
     "path": "codex/data-management-plan",
     "ref": "9048a976bf56a5a245a9eb846a697b71d5447475",
-    "note": "聚焦个人数据、同意范围、去标识化和共享计划。例子偏欧洲资助项目，具体伦理要求要向所在机构确认。",
+    "note": "聚焦个人数据、同意范围、去标识化和共享计划。例子偏欧洲资助项目，具体伦理要求要向所在机构确认。原仓库标注 CC BY-NC 4.0，请核对非商业使用等许可条件。",
     "url": "https://github.com/scdenney/open-science-skills/tree/9048a976bf56a5a245a9eb846a697b71d5447475/codex/data-management-plan"
+  },
+  "task-decomposition": {
+    "repo": "pdl-openair/OpenAIR",
+    "path": "skills/cs_research/task-decomposition",
+    "ref": "cb37612d98d6155a133121a1f0d7cd3e06c985a8",
+    "note": "根据导师要求、手头材料和期限，拆出阶段成果、待确认问题与最小下一步。只生成计划，执行前要再确认。",
+    "url": "https://github.com/pdl-openair/OpenAIR/tree/cb37612d98d6155a133121a1f0d7cd3e06c985a8/skills/cs_research/task-decomposition"
+  },
+  "the-thesis-defense": {
+    "repo": "mohitagw15856/pm-claude-skills",
+    "path": "skills/the-thesis-defense",
+    "ref": "fde8f72d31074d351e18219c01d1b7ff59ed7878",
+    "note": "根据论文材料模拟多轮答辩追问和复盘，重点检查研究方法与结论边界。三分钟分段提词与用时建议由本站版提供，真实用时需试讲。",
+    "url": "https://github.com/mohitagw15856/pm-claude-skills/tree/fde8f72d31074d351e18219c01d1b7ff59ed7878/skills/the-thesis-defense"
+  },
+  "paper-translate-advisor-feedback": {
+    "repo": "Lambenthan/paper-discipline-skills",
+    "path": "paper-translate-advisor-feedback",
+    "ref": "53d4382f942f486791150accda5bdd873615c623",
+    "note": "把导师的批注、口头反馈或邮件逐条转成修改位置、目标与核对标准。先脱敏，含义模糊的意见要向导师确认。",
+    "url": "https://github.com/Lambenthan/paper-discipline-skills/tree/53d4382f942f486791150accda5bdd873615c623/paper-translate-advisor-feedback"
+  },
+  "cnki-search": {
+    "repo": "SepineTam/cnki-mcp",
+    "path": "plugins/skills/cnki-search",
+    "ref": "637f6ebff76cb7477647dd8e53cc6879ec597e6f",
+    "note": "支持按知网字段试搜，核对命中题名后调整条件。实际检索需配置 cnki-mcp 并由本人完成认证，仅获取题录和元数据。",
+    "url": "https://github.com/SepineTam/cnki-mcp/tree/637f6ebff76cb7477647dd8e53cc6879ec597e6f/plugins/skills/cnki-search"
+  },
+  "stata-code": {
+    "repo": "brycewang-stanford/stata-code",
+    "path": "skills/stata-code",
+    "ref": "1b0ee34b8679b16f01ff469f1683496d813b9bf6",
+    "note": "聚焦 Stata 报错和 .do 文件修复。执行需本地 Stata 和对应 MCP 服务，离线仅提供代码。先备份数据，核对改动再运行。",
+    "url": "https://github.com/brycewang-stanford/stata-code/tree/1b0ee34b8679b16f01ff469f1683496d813b9bf6/skills/stata-code"
   }
 };

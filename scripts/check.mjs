@@ -4,14 +4,25 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const context={Blob,TextEncoder};
-const inputs=['icons','catalog','counts','sources','bundle','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
-const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks})',context);
+const inputs=['icons','catalog','counts','sources','bundle','provenance','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
+const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks,relatedFile,localFile,sourceStats,sourceSections,sourceCSV})',context);
 const {skills,sources,tokenCounts}=api;
 const ids=new Set(skills.map(s=>s.id));
 assert.equal(ids.size,skills.length);
 const {researchSkills, researchGroups, parseRecords, recordText, shortcuts} = api;
 assert.equal(researchSkills.length,60);
 assert.deepEqual(Array.from(researchGroups,g=>researchSkills.filter(s=>s.group===g).length),[12,15,14,10,9]);
+// Every public research card must have a distinct, pinned third-party file.
+const overview=api.sourceStats(researchSkills);
+assert.equal(overview.linked,overview.total);
+assert.equal(overview.repos,15);
+assert.equal(new Set(researchSkills.map(s=>api.relatedFile(sources[s.source]))).size,overview.total);
+assert.equal(api.sourceSections(false).length,5);
+for(const section of api.sourceSections(false))assert.equal(section.linked,section.total);
+assert.equal(api.sourceCSV().trim().split('\r\n').length,61);
+assert.equal(api.sourceCSV(true).trim().split('\r\n').length,10);
+assert.doesNotMatch(api.sourceCSV(),/考研|备考|复习/);
+assert.deepEqual(new Set(skills.map(s=>s.source)),new Set(Object.keys(sources)));
 for(const [,icon] of api.groups)assert.ok(api.shapes[icon]);
 assert.equal(shortcuts.length,5);
 assert.equal(api.tricks.length,8);
@@ -41,8 +52,14 @@ for (const s of skills) {
   assert.ok(api.packEntries([s],false)[0][1].includes(s.tip));
   const counts=tokenCounts[s.id];
   assert.ok(counts.base[0]>0&&counts.base[1]>counts.base[0]&&counts.example[1]>counts.example[0]);
-  if(!s.source) continue;
+  const ownFile=api.localFile(s);
+  assert.match(ownFile,/^https:\/\/github\.com\/liuye-collab\/yanxidao\/blob\/main\/skills\/yx-(study|review)\/references\/[a-z0-9-]+\.md$/);
+  assert.ok(s.source);
   const r=sources[s.source];
+  assert.match(r.repo,/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/);
+  assert.match(r.path,/^[a-zA-Z0-9_./-]+$/);
+  assert.ok(r.note && !r.path.split('/').includes('..'));
+  assert.equal(api.relatedFile(r),r.url.replace('/tree/','/blob/')+'/SKILL.md');
   assert.match(r.ref,/^[0-9a-f]{40}$/);
   assert.equal(r.url,'https://github.com/'+r.repo+'/tree/'+r.ref+(r.path==='.'?'':'/'+r.path));
 }

@@ -122,11 +122,16 @@ function saveButton(s) {
   return `<button class="icon-btn bookmark" data-action="save" data-id="${s.id}" title="${label}" aria-pressed="${on}" aria-label="${label}">${icon('Bookmark',21)}</button>`;
 }
 function card(s) {
+  const ref=sources[s.source];
+  const related=ref
+    ? `<button class="related" data-action="project" title="${esc(ref.repo+' · '+s.source)}" aria-label="查看${s.title}的关联 GitHub 技能">${icon('Link2',16)}GitHub</button>`
+    : '<span class="unlinked">仅本站</span>';
   return `<article class="card" data-skill="${s.id}">
     <div class="card-head">${badge(s)}<h3><button data-action="open" title="查看${s.title}的用法与安装方式">${s.title}</button></h3>${saveButton(s)}</div>
     <p>${s.intro}</p>
     <div class="card-foot">
       <div class="tags"><span>${groups[s.group][0]}</span><span class="token-ref" title="精简模板按 o200k_base 分词的输入量，不含回答">${tokenCounts[s.id].base[0]} tokens</span></div>
+      ${related}
       <button class="quick" data-action="quick" aria-label="复制指令，${s.title}">${icon('Copy',16)}复制指令</button>
     </div>
   </article>`;
@@ -143,6 +148,11 @@ function render() {
   $$('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view));
   $('#cards').className=state.view;
   $('#cards').innerHTML=found.map(card).join('');
+  const info=sourceStats(found);
+  $('#provenance-label').textContent='本站编写 '+info.total+' 项 · 关联 '+info.repos+' 个 GitHub 仓库';
+  const studyOnly=state.study || (found.length>0 && found.every(s=>s.group===1));
+  $('[data-action=directory]').dataset.library=studyOnly?'study':'research';
+  $('[data-action=directory]').title=studyOnly?'查看学习工具来源':'查看所有科研技能来源';
   $('#result-bar').hidden=!state.collection&&!state.category&&!hasQuery;
   $('#result-bar button').hidden=(!state.category||state.study)&&!hasQuery;
   $('#status').textContent=[state.collection?'我的收藏':'',state.category?groups[state.category][0]:'',hasQuery?'“'+query.value.trim()+'”':'',found.length+' 个技能'].filter(Boolean).join(' · ');
@@ -196,8 +206,8 @@ const installSteps = `<p>可以把 ZIP 附到本地 Codex 对话中，再粘贴�
 function optionsHeader(s) {
   return `<p class="lead">${s.intro}</p><div class="detail-tabs" role="group" aria-label="使用方式">
     <button data-detail="prompt">复制指令</button>
-    <button data-detail="install">下载安装</button>
-    ${s.source?'<button data-detail="source">GitHub 来源</button>':''}
+    <button data-detail="install">本站下载</button>
+    ${s.source?'<button data-detail="source">关联 GitHub</button>':''}
   </div><div id="tab-content"></div>`;
 }
 let activeSkill, draft, selection, packPool;
@@ -228,19 +238,21 @@ function showTab(tab) {
     $('#full').onchange=e=>{draft.full=e.target.checked;updateDraft()};
     updateDraft();
   } else if(tab==='install'){
-    wrap.innerHTML=`<h3>中文轻量版 · 本地 Codex</h3><p>只含一份本站编写的 SKILL.md，无脚本。${s.source?'相关第三方项目可在 GitHub 来源中单独查看。':''}</p>
-      <button class="btn primary wide" data-action="single">${icon('Download',17)}下载技能 ZIP</button>
+    wrap.innerHTML=`<h3>中文轻量版 · 本地 Codex</h3><p>下载包只含研习岛编写的一份 SKILL.md，无脚本和第三方文件。${link(localFile(s),'查看本站任务说明')}</p>
+      <button class="btn primary wide" data-action="single">${icon('Download',17)}下载本站技能 ZIP</button>
       <details><summary>查看技能文件内容</summary><pre>${esc(skillFile(s))}</pre></details>
       ${installSteps}<div class="row"><h3>安装后试一试</h3><button class="link" data-action="copy-usage">复制示例</button></div>
       <div class="snippet" id="usage">${esc('$'+name+' '+s.example.join('，'))}</div>`;
   } else if(tab==='source') {
     const ref=sources[s.source];
-    const instruction=`请用 $skill-installer 帮我安装 GitHub 技能 ${s.source}。仓库 ${ref.repo}，提交 ${ref.ref}，目录 ${ref.path}，安装名 ${s.source}。请先核对 SKILL.md、依赖、授权和脚本。只安装指定目录，不执行第三方脚本，不覆盖已有技能。版本不可用或有风险时请停止并说明。`;
-    wrap.innerHTML=`<h3>相关 GitHub 技能</h3><p class="src-title">${link(ref.url,s.source)}</p>
-      <div class="source-box"><span>项目</span><b>${ref.repo}</b><span>目录</span><code>${esc(ref.path)}</code><span>版本</span>${link('https://github.com/'+ref.repo+'/commit/'+ref.ref,ref.ref.slice(0,12))}</div>
-      <p>${ref.note}</p><p class="hint">已核对该提交的 SKILL.md。本站中文包独立编写，两者功能和依赖可能不同。第三方流程未实跑，使用前请检查代码和许可。</p>
+    const instruction=`请用 $skill-installer 帮我安装 GitHub 技能 ${s.source}。仓库 ${ref.repo}，提交 ${ref.ref}，目录 ${ref.path}，安装名 ${s.source}。请先读取该提交的 SKILL.md，核对依赖、许可、脚本、外部服务和需要访问的数据，说明与我任务的匹配范围。只安装指定目录，不执行第三方脚本，不覆盖已有技能。如果版本不可用、许可不清楚或有风险，请停止并说明。`;
+    wrap.innerHTML=`<h3>第三方技能</h3><p class="src-title">${link(ref.url,s.source)}</p>
+      <p class="source-note">${esc(ref.note)}</p>
+      <div class="source-box"><span>仓库</span><b>${link('https://github.com/'+ref.repo,ref.repo)}</b><span>目录</span><code>${esc(ref.path)}</code><span>提交</span>${link('https://github.com/'+ref.repo+'/commit/'+ref.ref,ref.ref.slice(0,12))}</div>
+      <div class="source-links">${link(relatedFile(ref),'查看 SKILL.md 原文 ↗')}${link(localFile(s),'对照本站说明 ↗')}</div>
+      <p class="hint">${checkedOn} 核对文件，未运行第三方流程。本站指令和下载包由研习岛另行编写，功能可能不同。使用前请核对原项目的许可和依赖。</p>
       <details><summary>预览给 Codex 的安装请求</summary><pre id="request">${esc(instruction)}</pre></details>
-      <button data-action="copy-source" class="btn primary wide">${icon('Copy',17)}复制 GitHub 安装请求</button>`;
+      <button data-action="copy-source" class="btn primary wide">${icon('Copy',17)}复制第三方安装请求</button>`;
   }
   $('.dialog-body').scrollTop=0;
 }
@@ -259,7 +271,7 @@ function pack() {
   const withStudy=state.study || state.collection || visible.some(s=>s.group===1);
   packPool=withStudy ? skills : researchSkills;
   selection=new Set(visible.map(s=>s.id));
-  modal('下载技能包','Package',`<p class="lead">选择要装到本地 Codex 的中文技能。可合成一个入口，也可分别安装。包内只有 Markdown 文本。</p>
+  modal('下载技能包','Package',`<p class="lead">这里下载研习岛编写的中文技能。可合为一个入口，也可分别安装。包内只有 Markdown，不包含关联的第三方项目。</p>
     <div class="pick">
       <button data-pick="all">全部科研</button><button data-pick="visible">当前结果</button><button data-pick="saved">我的收藏</button><button data-pick="none">清空</button>
     </div><div class="checklist">${[...(withStudy?[1]:[]),...researchGroups].map(i=>`<fieldset><legend>${groups[i][0]}</legend>
@@ -284,13 +296,13 @@ function guide(about=false){
     <button class="btn subtle" data-action="try-one">${icon('MousePointerClick',17)}试一下论文精读</button>
     <h3>第一次做科研，从哪里开始？</h3><p>按手头的任务选择新手路线。文献多时，先用题录精简工具保留题名和摘要，检查后再复制。</p>
     <button class="btn subtle" data-action="routes">看新手路线</button> <button class="btn subtle" data-action="lab">试用题录精简</button>
-    <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「下载安装」。想一次选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
+    <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「本站下载」。想一次选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
     <p>例如，单独安装论文精读助手后输入 <code>$yx-paper-reader 我想看懂这项研究怎么测量睡眠质量，下面是方法段……</code></p>`;
   const usage=`<h3>免费版和 Plus 可以用吗？</h3><p>能使用文字对话就能粘贴指令。自定义技能安装入口、可用功能和额度取决于套餐与客户端。</p>
     <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p>
     <p>卡片标注精简模板的输入 token 数。本站用 ${link('https://github.com/openai/tiktoken','tiktoken')} 的 o200k_base 编码逐条计算。${researchSkills.length} 条科研模板合计 ${sumTokens(0)} 个输入 token，全部附加详细要求后为 ${sumTokens(1)} 个。此对比仅涉及本站两种文本，不含模型回答、技能加载和后续对话，不能换算成账号额度。</p>
     <p class="links">${link(gptURL,'ChatGPT 技能说明')} ${link(planURL,'Codex 套餐与用量')} ${link(guideURL,'技能目录与安装')}</p>`;
-  const credits=`<h3>中文包和 GitHub 项目</h3><p>研习岛收录 ${researchSkills.length} 个自行编写的中文科研任务，其中 ${researchSkills.filter(s=>s.source).length} 个附相关 GitHub 技能和固定提交。点卡片标题查看对应来源。GitHub 版本可能需要联网、软件或额外额度，请按项目许可使用。</p>
+  const credits=`<h3>中文包和 GitHub 项目</h3><p>研习岛收录 ${researchSkills.length} 个自行编写的中文科研任务，其中 ${researchSkills.filter(s=>s.source).length} 个附相关 GitHub 技能和固定提交。点卡片上的「GitHub」即可核对原文与适用范围。GitHub 版本可能需要联网、软件或额外额度，请按项目许可使用。</p>
     <h3>数据与收藏</h3><p>本网站不接收你的论文、账号或密钥。收藏和界面偏好仅保存在当前浏览器中。向其他服务提交资料前，请先脱敏并确认有权使用。</p>`;
   modal(about?'来源与额度说明':'使用指南',about?'Info':'BookOpen',`<div class="article">${about ? usage+credits:basics+usage}</div>`);
 }
@@ -298,6 +310,8 @@ function act(action,b) {
   const s=byId(b.dataset.id||b.closest('[data-skill]')?.dataset.skill);
   switch(action) {
     case 'open':detail(s);break;
+    case 'project':detail(s,'source');break;
+    case 'directory':sourceDirectory(b.dataset.library==='study');break;
     case 'quick':copyValue(s.prompt,b);break;
     case 'save':toggleSave(s,b);break;
     case 'clear':query.value='';query.focus();render();break;
@@ -357,7 +371,7 @@ panel.addEventListener('click',e=>{
   }
 });
 panel.addEventListener('close',()=>{
-  if(['#demo','#routes'].includes(location.hash))history.replaceState(null,'','#explore');
+  if(['#demo','#routes','#sources'].includes(location.hash))history.replaceState(null,'','#explore');
   document.body.classList.remove('modal-open');
   $('#toast').hidden=true;document.body.append($('#toast'));panel.replaceChildren();
 });
@@ -387,6 +401,7 @@ function navigate(hash) {
     openLab();
     $('#load-sample').click();
   }else if(hash==='#routes')openLab('routes');
+  else if(hash==='#sources')sourceDirectory();
   else if(panel.open)closeModal();
 }
 document.addEventListener('click',e=>{

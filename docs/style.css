@@ -400,3 +400,59 @@ footer a:hover{color:var(--blue)}
   .wide{margin-top:13px}
   #record-hint{font-size:.86rem;line-height:1.6}
 }
+
+/* 每项中文技能均可独立下载，外部项目通过单独的入口查看。 */
+.toolbar{padding-bottom:12px}
+.provenance-bar,.source-tools,.source-top,.source-project,.source-links{display:flex;align-items:center;gap:8px}
+.provenance-bar,.source-tools,.source-top,.source-links{justify-content:space-between}
+.provenance-bar{margin-bottom:16px;font-size:.885rem;color:var(--muted)}
+.provenance-bar button{font-size:.89rem;min-height:30px;gap:5px}
+.provenance-bar svg{width:17px}
+.related,.unlinked{color:var(--body);font-size:.86rem}
+.related{position:relative;min-height:33px;font-weight:530;gap:5px}
+.related:hover,.related:focus-visible{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.card-foot{gap:10px}
+.card-foot .tags{margin-right:auto}
+.source-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;border-radius:14px;padding:13px 0;background:var(--light);font-size:.88rem}
+.source-stats b{display:block;font-size:1.48rem;line-height:1.34;color:var(--blue);font-variant-numeric:tabular-nums}
+.source-stats>div+div{border-left:1px solid var(--strong)}
+.source-directory>p,.source-note{font-size:.95rem}
+.source-tools{margin:15px 0 20px}
+.source-tools small{color:var(--muted)}
+.source-group{border:1px solid var(--line);border-radius:12px;margin:0 0 12px}
+.source-group summary{color:var(--ink);padding:13px 15px;font-weight:630}
+.source-group summary:hover,.source-group[open] summary{color:var(--blue);background:var(--light);border-radius:12px}
+.source-group summary span{float:right;font-size:.85rem;color:var(--muted);font-weight:470}
+.source-item{padding:13px 0;margin:0 15px}
+.source-item+.source-item{border-top:1px solid var(--line)}
+.source-top strong{font-size:.99rem;color:var(--ink);font-weight:600}
+.source-top a{font-size:.84rem;white-space:nowrap}
+.source-project{gap:5px;flex-wrap:wrap;margin-top:5px;color:var(--muted);line-height:1.5}
+.source-project a{font-size:.9rem}
+.source-project small{font-size:.79rem}
+.source-item p{margin:5px 0 0;font-size:.86rem}
+.source-links{margin:16px 0 12px;flex-wrap:wrap}
+.source-links a{font-size:.9rem}
+.source-box a{overflow-wrap:anywhere}
+@media(max-width:1140px){
+  .card-foot{gap:7px}
+  .related,.quick{gap:4px;padding-left:0}
+  .tags span{padding:3px 6px}
+}
+@media(max-width:680px){
+  .toolbar{padding-bottom:9px}
+  .provenance-bar{margin-bottom:10px;font-size:.8rem}
+  .provenance-bar button{font-size:.81rem}
+  .source-group summary{padding:12px;font-size:.9rem}
+  .source-item{margin:0 12px}
+  .source-project small{width:100%;padding-left:20px}
+  .source-group summary span{font-size:.79rem}
+  .source-links a{font-size:.82rem}
+  .source-stats{font-size:.8rem}
+}
+@media(max-width:365px){
+  .source-group summary{padding:10px}
+  .provenance-bar{font-size:.75rem}
+  .provenance-bar svg{display:none}
+  .source-stats{font-size:.75rem}
+}

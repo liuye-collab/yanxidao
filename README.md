@@ -2,7 +2,7 @@
 
 刚开始做科研，搜到几十篇论文，哪几篇值得先读？从一条具体问题开始。研习岛把从选题到投稿的 60 个常见任务整理成短指令，每个任务都有示例和省 Token 技巧。可以直接复制，也可以打包安装。
 
-[打开研习岛](https://liuye-collab.github.io/yanxidao/) · [试用题录精简](https://liuye-collab.github.io/yanxidao/#demo) · [看新手路线](https://liuye-collab.github.io/yanxidao/#routes) · [查看科研 Skill](skills/yx-study/SKILL.md) · [手机预览](media/phone.png)
+[打开研习岛](https://liuye-collab.github.io/yanxidao/) · [试用题录精简](https://liuye-collab.github.io/yanxidao/#demo) · [看新手路线](https://liuye-collab.github.io/yanxidao/#routes) · [查看科研 Skill](skills/yx-study/SKILL.md) · [技能来源清单](https://liuye-collab.github.io/yanxidao/#sources) · [手机预览](media/phone.png)
 
 [![研习岛的文献检索、标题摘要初筛、论文精读和组会汇报等技能](media/preview.png)](https://liuye-collab.github.io/yanxidao/)
 
@@ -42,9 +42,15 @@
 
 更新旧版本前请先备份并比对同名目录。科研包保留 `yx-study` 调用名，其他学习工具可通过页脚入口另行选择。
 
+## 中文技能和 GitHub 项目有什么关系？
+
+- **本站下载**提供研习岛独立编写的中文 Markdown 文件。可下载 60 个独立 Skill，也可以使用一个入口和 60 份按需读取的任务说明。中文包不包含第三方仓库内容。
+- **关联 GitHub**展示对应的第三方技能及其适用范围。点击卡片上的 GitHub 可查看仓库、目录、固定提交及原始 SKILL.md。第三方技能可能只覆盖其中一个步骤，例如统计代码排错关联的是 Stata 专用技能。
+- **[来源清单](https://liuye-collab.github.io/yanxidao/#sources)** 按 5 个板块列出 60 组对照，涉及 15 个第三方仓库。可导出 CSV 查看本站任务、外部文件、提交哈希与用途说明。2026-12-17 核对了固定版本文件及名称，未逐项运行第三方流程。
+
 ## 来源和使用边界
 
-- 60 个中文科研任务由本站编写。其中 55 项附有[相关 GitHub 项目和固定提交](docs/sources.js)，可从详情页查看。下载的中文包只含 Markdown 文件。第三方项目的代码、许可和依赖以各自仓库为准。
+- [关联项目及固定提交](docs/sources.js)用于核对原文。第三方项目的代码、许可和依赖以各自仓库为准。
 - 卡片上的数字按 [tiktoken](https://github.com/openai/tiktoken) 的 o200k_base 编码预先计算，统计精简模板文本。填入示例后会显示示例的分词结果。模型、上下文、回答和工具都会影响实际消耗，不能据此推算账号额度。
 - 搜索、编辑、收藏和生成 ZIP 都在浏览器里完成。向对话工具提交材料前，请确认有使用权限，并去除个人敏感信息。引用、统计和研究结论需要回到原始资料核实。
 - 图标由 Lucide 提供，许可声明保留在 [icons.js](docs/icons.js)。首页插画使用 AI 生成。
@@ -58,5 +64,7 @@ node scripts/check.mjs
 node scripts/skill.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
+
+如需联网复核来源，可运行 `python3 scripts/verify_sources.py`。该脚本通过 curl 只读取固定提交下的公开 SKILL.md，检查名称、说明字段及正文是否存在，不执行外部代码。
 
 如需更改技能，可编辑 `docs/catalog.js`。更新后使用 Python 和 tiktoken 0.14.0 运行 `python3 scripts/count_tokens.py`，再运行 `node scripts/skill.mjs --write` 同步一体版，最后重新执行上述检查。
