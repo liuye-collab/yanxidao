@@ -498,16 +498,25 @@ footer a:hover{color:var(--blue)}
 .bench summary{font-weight:600}
 .bench label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .bench select{background:var(--paper);border:1px solid var(--strong);border-radius:8px;padding:6px 9px;font-size:.92rem;color:var(--ink)}
-#bench-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;margin:10px 0;color:var(--ink)}
-#bench-table th{font-weight:500}
-#bench-table th:first-child{text-align:left}
-#bench-table td,#bench-table th{padding:6px 0;border-bottom:1px solid var(--line)}
-#bench-table tbody tr:last-child>*{font-weight:650;border-bottom:0}
-#bench-table tr>:last-child{color:var(--blue)}
-#bench-result{font-weight:600;color:var(--ink)}
-#bench-caption{margin:6px 0;font-size:.87rem}
+.bench table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;margin:10px 0;color:var(--ink)}
+.bench table th{font-weight:500}
+.bench table th:first-child{text-align:left}
+.bench table td,.bench table th{padding:6px 0;border-bottom:1px solid var(--line)}
+.bench table tbody tr:last-child>*{font-weight:650;border-bottom:0}
+.bench table tr>:last-child{color:var(--blue)}
+.bench>strong{font-weight:600;color:var(--ink)}
+.bench>p[id]{margin:6px 0;font-size:.87rem}
 @media(max-width:420px){
   .bench{padding:10px}
-  #bench-table{font-size:.86rem}
+  .bench table{font-size:.86rem}
   .bench select{padding:6px}
+}
+
+.journey label+label{margin-top:8px}
+.journey select{min-width:185px}
+.journey table tr>:last-child{color:var(--body)}
+.journey table tr>:nth-child(3){color:var(--blue)}
+@media(max-width:380px){
+  .journey table{font-size:.8rem}
+  .journey select{min-width:160px}
 }

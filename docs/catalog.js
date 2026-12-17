@@ -6,7 +6,7 @@ const researchGroups = [4,2,5,3,6];
 const skills = [
   {
     id: "literature-search",
-    brief: "拆中英文概念组，组内 OR、组间 AND，给宽窄式。未检索不报命中。",
+    brief: "中英文同义词 OR，概念间 AND，给宽窄式。未检索不报命中。",
     group: 2,
     icon: "FileSearch",
     tone: "blue",
@@ -24,7 +24,7 @@ const skills = [
   },
   {
     id: "abstract-screen",
-    brief: "保留全部编号，每条一行，写看全文、待核实或明显不符及一句依据。缺信息不排除。",
+    brief: "逐编号给看全文、待核实或明显不符及依据，缺信息不排除。",
     group: 2,
     icon: "ListFilter",
     tone: "purple",
@@ -42,7 +42,7 @@ const skills = [
   },
   {
     id: "paper-reader",
-    brief: "逐项定位问题、样本、方法、发现和局限。标出缺项。",
+    brief: "定位问题、样本、方法、发现和局限。摘要不当全文。",
     group: 2,
     icon: "BookOpenText",
     tone: "teal",
@@ -60,7 +60,7 @@ const skills = [
   },
   {
     id: "evidence-table",
-    brief: "每篇一行，列编号、对象、方法、指标、结论、出处。标样本重叠，说明可比边界。",
+    brief: "每篇一行列编号、对象、方法、指标、结论、出处。标样本重叠和可比边界。",
     group: 2,
     icon: "TableProperties",
     tone: "orange",
@@ -78,7 +78,7 @@ const skills = [
   },
   {
     id: "topic-explorer",
-    brief: "按资源排3个切题问题，各列数据、难点和第一步。先定义测量口径，连续变量不随意分组。推荐一个。",
+    brief: "默认推荐一个可做的问题，写明变量、难点、第一步。要备选才按资源排序。",
     group: 4,
     icon: "Lightbulb",
     tone: "gold",
@@ -96,7 +96,7 @@ const skills = [
   },
   {
     id: "lab-meeting",
-    brief: "逐页列标题、一句要点、已有证据、秒数，核对合计不超时。比例标分母，分清已做和拟做。末页只问一个决策问题，不预设未确定的安排。",
+    brief: "默认每页一行，标题、要点、证据编号和秒数。核对总时长、分母与结论边界。末页只问一个问题，不预设安排。",
     group: 6,
     icon: "LaptopMinimal",
     tone: "indigo",
@@ -114,7 +114,7 @@ const skills = [
   },
   {
     id: "data-overview",
-    brief: "先认清每行代表什么，优先查重复、缺失和异常。样例不外推。",
+    brief: "先辨每行单位，再查缺失、重复、异常。样例不外推。",
     group: 5,
     icon: "ChartColumn",
     tone: "teal",
@@ -132,7 +132,7 @@ const skills = [
   },
   {
     id: "review-outline",
-    brief: "两级标题都带主张和编号，末列分歧及材料缺口。同一样本不重复计证据。标题与正文同样谨慎，研究结果不同不能推定原因或指标间有差异。",
+    brief: "提纲逐级标主张和编号，列分歧与缺口。正文区分前人和本次结果，标题也不夸大。不同口径不比强弱。",
     group: 3,
     icon: "NotebookPen",
     tone: "purple",
@@ -150,7 +150,7 @@ const skills = [
   },
   {
     id: "proposal-outline",
-    brief: "按院系栏目列问题和所需材料，标首要缺项。计划与结果分开。",
+    brief: "按栏目列待答问题、材料和首要缺项。",
     group: 3,
     icon: "ClipboardList",
     tone: "blue",
@@ -185,7 +185,7 @@ const skills = [
   },
   {
     id: "review-timeline",
-    brief: "按年份和分支列方法变化与出处，不臆测传承。",
+    brief: "按年列方法变化和出处，不推定传承。",
     group: 2,
     icon: "GitBranch",
     tone: "indigo",
@@ -203,7 +203,7 @@ const skills = [
   },
   {
     id: "stats-choice",
-    brief: "先定分析单位、配对和目标量。主备各列条件、待查数据和报告项。检验含统计量及适用的自由度，重抽样含单位和次数。若改变估计目标须说明。",
+    brief: "核对单位、配对、目标量与并列值。主备交代前提、待核数据及报告项，含适用的统计量、自由度或重抽样单位和次数。",
     group: 5,
     icon: "ChartScatter",
     tone: "blue",
@@ -221,7 +221,7 @@ const skills = [
   },
   {
     id: "reference-check",
-    brief: "正文与文末双向匹配。未给格式只报通用问题，不补造出处。",
+    brief: "双向匹配引文。未给格式只列通用问题，不补造出处。",
     group: 3,
     icon: "Quote",
     tone: "teal",
@@ -239,7 +239,7 @@ const skills = [
   },
   {
     id: "research-question",
-    brief: "明确对象、指标、比较和替代解释。汇总资料不推个人行为。",
+    brief: "写清对象、指标、比较。定义测量口径，不随意分组。",
     group: 4,
     icon: "MessagesSquare",
     tone: "blue",
@@ -274,7 +274,7 @@ const skills = [
   },
   {
     id: "chart-guide",
-    brief: "按比较目标选图，标轴、单位和图注。不臆造误差条或个体轨迹。",
+    brief: "按目标选图，标轴、单位、图注和误读风险。",
     group: 5,
     icon: "ChartPie",
     tone: "orange",
@@ -292,7 +292,7 @@ const skills = [
   },
   {
     id: "design-check",
-    brief: "按影响列风险及改法，指出设计能回答什么。横断面不推因果。",
+    brief: "指出风险、改法和可推断范围。关联不当因果。",
     group: 4,
     icon: "FlaskConical",
     tone: "teal",
@@ -650,7 +650,7 @@ const skills = [
   },
   {
     id: "data-dictionary",
-    brief: "逐列保留字段、含义、类型、单位、取值和缺失码。",
+    brief: "逐列保留名称、含义、类型、单位、取值、缺失码。",
     group: 5,
     icon: "BookMarked",
     tone: "blue",
@@ -753,7 +753,7 @@ const skills = [
   },
   {
     id: "results-reader",
-    brief: "核对参照、方向与单位，区分描述和推断。缺方差等信息不推断显著性。",
+    brief: "保留单位、参照、方向、关键算式和局限。区分原始精度与展示精度。",
     group: 5,
     icon: "TextSearch",
     tone: "blue",
@@ -1201,8 +1201,9 @@ const researchSkills = skills.filter(s=>s.group!==1);
 const shortcuts = [
   {
     name:'yx-start-topic',
+    focus:'初次选题默认120字内，不预写报告。优先使用已有材料，不额外索要数据。',
     label:'选题开题',
-    description:'把导师给的方向收窄成可做的研究问题，检查设计或准备开题。',
+    description:'科研选题、设计检查与开题。',
     example:'我想研究大学生睡眠，有 8 周时间，只能做一次问卷。帮我筛出三个能完成的题目。',
     title:'导师给了一个方向，我该从哪开始？',
     plan:'列出能拿到的资料、时间和研究对象。先选一个可行问题，再展开研究设计。只有汇总数据时，别把结果推到个人。',
@@ -1210,8 +1211,9 @@ const shortcuts = [
   },
   {
     name:'yx-read-papers',
+    focus:'问文献用途时，每篇仅一句说明能支持什么及其限制。',
     label:'文献研读',
-    description:'为一个研究问题设计检索、初筛题录，精读原文或整理证据表。',
+    description:'文献检索、初筛、精读与证据表。',
     example:'我关心大学生运动与睡眠的关系。按阅读优先级整理【编号、题名和摘要】，每篇给一句依据。',
     title:'搜出几十篇文章，先看哪几篇？',
     plan:'已有题录就从初筛开始，根据题名、摘要和研究问题排优先级。保留不确定项，核对原文再决定取舍。正式系统综述还需按方案复核。',
@@ -1219,8 +1221,9 @@ const shortcuts = [
   },
   {
     name:'yx-analyze-data',
+    focus:'给结果和最短可复核步骤，不重抄全表。复用已核计算，只验算新增或有疑问的部分。',
     label:'数据分析',
-    description:'整理变量、选择统计方法、解读已有统计表或规划图表。',
+    description:'科研数据整理、统计分析与图表解读。',
     example:'同一批同学在训练前后各测一次跳远成绩。我想比较前后差异，先告诉我需要核对哪些条件。',
     title:'第一次分析数据，需要把整个表发出去吗？',
     plan:'选方法先说明分组、测量次数和想比较的指标。解读现有结果可直接给表头、目标行和脚注，计算时再提供必要的脱敏数据。',
@@ -1228,8 +1231,9 @@ const shortcuts = [
   },
   {
     name:'yx-write-review',
+    focus:'要短段时默认180字内，保留来源和不确定性。',
     label:'撰写综述',
-    description:'根据已有文献笔记梳理研究脉络、综述提纲和引文对应关系。',
+    description:'基于编号材料写文献综述或核对引文。',
     example:'围绕【研究问题】，把【带编号的文献笔记】整理成两级提纲，每个论点标明依据。',
     title:'读完文献，怎么把它写成综述？',
     plan:'按研究问题组织论点，每个论点都保留材料编号。先查不同论文有没有用同一批样本，再判断是否有独立证据。',
@@ -1237,8 +1241,9 @@ const shortcuts = [
   },
   {
     name:'yx-group-meeting',
+    focus:'只要提纲时不附讲稿。保留关键数值、单位和不同分析口径，沿用已核结果。',
     label:'组会汇报',
-    description:'把论文和已有研究进展整理成有证据、限时的组会汇报。',
+    description:'将论文或研究进展整理成限时组会汇报。',
     example:'组会限时 5 分钟。请用【已有进展、证据和卡点】安排每页要讲的内容和时间。',
     title:'明天组会，怎么准备汇报？',
     plan:'有进展记录就直接排汇报页，每页只讲一个重点。汇报多篇论文时，可先做证据表。最后留一个想请大家决定的问题。',

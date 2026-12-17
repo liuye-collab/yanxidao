@@ -6,13 +6,15 @@
 
 [![研习岛的文献检索、标题摘要初筛、论文精读和组会汇报等技能](media/preview.png)](https://liuye-collab.github.io/yanxidao/)
 
-## 怎样用更省
+## 从选题到组会，用 Skills 省了多少？
 
-[查看 5 条路线的实测](https://liuye-collab.github.io/yanxidao/#benchmark) · [题目、原回答与复算方法](benchmarks/README.md)
+[查看逐轮用量](https://liuye-collab.github.io/yanxidao/?v=7#journey) · [对照 48 份回答](https://liuye-collab.github.io/yanxidao/journey.html) · [数据来源、方法与核算](benchmarks/journey.md)
 
-用同一组虚构材料在 Codex 中分别直接提问、调用旧版与新版。5 道单轮题合计，直接问 69,027 个 token，旧版 144,100 个，新版 71,737 个。新版较旧版少 50.2%，扣除命中缓存的输入后少 13.0%。新版比直接问多 3.9%。这些结果仅适用于本次练习，无法折算成账号额度。
+用一场真实的世锦赛百米决赛，模拟大三和研一新生各做两次六轮对话。每次都用同一套问题分别直接问和调用五个技能。**四组中只有一组总量下降。** 在 Codex 中，四组总量从 521,153 增至 577,196 个 token（多 10.8%），其中输出从 10,716 降至 6,981（少 34.9%）。工具调用、缓存和上下文都会影响结果，不能据此推算账号额度。
 
-只做一次、要求清楚时，优先点任务复制短指令。需要反复按同一格式整理材料时再考虑安装路线包。新版把常规要求放在技能入口，只有需要更多细则时才打开对应说明。
+要求清楚时，可以先点一个任务复制短指令。需要保留材料编号、统一核对数据或按固定格式整理提纲时，再选对应路线。新版会沿用前面核过的结果，按需读取细则。若只想看提纲，可以直接写“每页一行，标秒数，保留关键数据”。
+
+[上版的 5 道单轮练习](benchmarks/README.md)使用虚构材料，统计与本次分开。
 
 ## 拿三条题录试一次
 
@@ -48,7 +50,7 @@
 | 把阅读笔记整理成综述 | 对照表、研究脉络、综述提纲、引文核对 | [`$yx-write-review`](skills/yx-write-review/SKILL.md) |
 | 准备组会 | 精读、文献对照表、汇报提纲 | [`$yx-group-meeting`](skills/yx-group-meeting/SKILL.md) |
 
-每条路线把已有任务组合成一个可安装的中文 Skill。已装 60 项合一版的同学直接用 `$yx-study` 就行。以文献路线为例，按 o200k_base 计算，它的 `SKILL.md` 为 297 个输入 token，60 项合一版的入口文件为 1,083 个。这里只比较入口文件，不含具体任务说明、论文材料、工具调用和回答。
+每条路线把已有任务组合成一个可安装的中文 Skill。已装 60 项合一版的同学直接用 `$yx-study` 就行。以文献路线为例，按 o200k_base 计算，它的 `SKILL.md` 为 264 个输入 token，60 项合一版的入口文件为 1,083 个。这里只比较入口文件，不含具体任务说明、论文材料、工具调用和回答。
 
 ## 在 Codex 里反复使用
 
@@ -92,6 +94,7 @@
 node scripts/check.mjs
 node scripts/skill.mjs
 node scripts/benchmark.mjs
+node scripts/journey.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 

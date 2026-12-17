@@ -30,8 +30,30 @@ function renderBench(metric) {
   const [plain,old,current]=rows.at(-1)[1];
   const diff=n=>!n?'无法比较':current===n?'持平':(current>n?'多 ':'少 ')+(Math.abs(current-n)*100/n).toFixed(1)+'%';
   $('#bench-table tbody').innerHTML=rows.map(([name,values])=>`<tr><th scope="row">${name}</th>${values.map(n=>`<td>${n.toLocaleString('en-US')}</td>`).join('')}</tr>`).join('');
-  $('#bench-result').textContent=`新版合计比直接提问${diff(plain)}，比旧版${diff(old)}。`;
+  $('#bench-result').textContent=`上版合计比直接提问${diff(plain)}，比初版${diff(old)}。`;
   $('#bench-caption').textContent=measures[metric][2];
+}
+const stages=['选题','读文献','算数据','老师追问','写综述','组会汇报'];
+const trialLabel=({persona,rep})=>(persona==='grad'?'研一':'本科')+' · '+(rep==='a'?'①':'②');
+function journeyRows(metric,selection='all') {
+  const calc=metric==='commands'?values=>values[3]:measures[metric][1];
+  const pairs=journey.comparisons;
+  const tally=turns=>turns.reduce((sum,values)=>sum+calc(values),0);
+  const rows=selection==='all'
+    ? pairs.map(pair=>[trialLabel(pair),...pair.turns.map(tally)])
+    : stages.map((stage,i)=>[stage,...pairs[Number(selection)].turns.map(turns=>calc(turns[i]))]);
+  return [...rows,['合计',...([1,2].map(col=>rows.reduce((n,row)=>n+row[col],0)))]];
+}
+function renderJourney() {
+  const metric=$('#journey-metric').value,caseId=$('#journey-case').value;
+  const rows=journeyRows(metric,caseId);
+  const num=n=>n.toLocaleString('en-US');
+  const change=(a,b)=>!a?(b?'+'+num(b):'持平'):a===b?'持平':(b>a?'+':'−')+(100*Math.abs(a-b)/a).toFixed(1)+'%';
+  $('#journey-table tbody').innerHTML=rows.map(([name,plain,skill])=>`<tr><th scope="row">${name}</th><td>${num(plain)}</td><td>${num(skill)}</td><td>${change(plain,skill)}</td></tr>`).join('');
+  const [,a,b]=rows.at(-1);
+  const unit=metric==='commands'?' 次命令':' 个 token';
+  $('#journey-result').textContent=a===b?'两组用量相同。':`用技能合计${b>a?'多':'少'} ${num(Math.abs(a-b))}${unit}。`;
+  $('#journey-caption').textContent=metric==='commands'?'统计本地命令，包括验算和查找文件。一次命令可能触发多次模型请求。':measures[metric][2];
 }
 function openLab(start='reduce') {
   modal('省 Token 工具','Layers',`<div class="detail-tabs lab-tabs" role="group" aria-label="省 Token 工具">
@@ -59,12 +81,27 @@ function openLab(start='reduce') {
     </section>
     <section id="routes" class="lab-section" hidden>
       <p class="lab-help">只用一次，点下方步骤复制短指令即可。需要反复按同一套标准整理材料，再考虑安装。</p>
+      <details class="bench journey" ${start==='journey'?'open':''}>
+        <summary>从选题到组会，六轮对话省了吗？</summary>
+        <p>用世锦赛男子百米决赛的真实成绩，模拟本科生和研一新生做科研。每人重复两次，①② 为不同会话。</p>
+        <label>查看范围<select id="journey-case"><option value="all">4 组对照</option>${journey.comparisons.map((r,i)=>`<option value="${i}">${trialLabel(r)} · 逐轮</option>`).join('')}</select></label>
+        <label>统计范围<select id="journey-metric">${Object.entries(measures).map(([id,[label]])=>`<option value="${id}">${label}</option>`).join('')}<option value="commands">本地命令次数</option></select></label>
+        <table id="journey-table"><caption class="sr-only">六轮连续对话，用技能与直接提问对比</caption>
+          <thead><tr><th scope="col">场景</th><th scope="col">直接问</th><th scope="col">用技能</th><th scope="col">变化</th></tr></thead><tbody></tbody>
+        </table>
+        <strong id="journey-result" aria-live="polite"></strong>
+        <p id="journey-caption"></p>
+        <p>4 组的输出都变短了，只有 1 组总量降低。研一两次技能对话都用 Python 验算，直接问只有第一次用了。工具调用和缓存影响很大。</p>
+        <p>${journey.date} · Codex · ${journey.model}</p>
+        <p>${link('https://liuye-collab.github.io/yanxidao/journey.html','逐轮对照 48 份原回答')}</p>
+        ${link('https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/journey.md','核对数据来源、补充测试和复算方法')}
+      </details>
       <details class="bench" ${start==='benchmark'?'open':''}>
-        <summary>用 Skill 更省吗？看 5 条路线的实测</summary>
-        <p>每条路线用同一份虚构材料，分别直接提问、调用旧版和新版。每种各跑一次。</p>
+        <summary>上一版记录 · 5 道单轮题</summary>
+        <p>这里是上一版的单轮测试。用同一份虚构材料直接提问、调用初版和上版，每种各跑一次。</p>
         <label>统计范围<select id="bench-mode">${Object.entries(measures).map(([id,[label]])=>`<option value="${id}">${label}</option>`).join('')}</select></label>
         <table id="bench-table"><caption class="sr-only">5 条路线的 token 用量对比</caption>
-          <thead><tr><th scope="col">任务</th><th scope="col">直接问</th><th scope="col">旧版</th><th scope="col">新版</th></tr></thead><tbody></tbody>
+          <thead><tr><th scope="col">任务</th><th scope="col">直接问</th><th scope="col">初版</th><th scope="col">上版</th></tr></thead><tbody></tbody>
         </table>
         <strong id="bench-result" aria-live="polite"></strong>
         <p id="bench-caption"></p>
@@ -72,7 +109,7 @@ function openLab(start='reduce') {
         ${link('https://github.com/liuye-collab/yanxidao/tree/main/benchmarks','查看题目、原回答和统计方法')}
       </details>
       ${shortcuts.map((r,i)=>`
-      <details class="route" ${i===1&&start!=='benchmark'?'open':''}><summary>${r.title}</summary><p>${r.plan}</p>
+      <details class="route" ${i===1&&start!=='benchmark'&&start!=='journey'?'open':''}><summary>${r.title}</summary><p>${r.plan}</p>
       <div class="path-steps">${r.ids.map((key,j)=>`<button data-route="${key}"><span>${j+1}</span>${byId(key).title}</button>`).join('')}</div>
       <div class="route-actions">
         <button class="btn primary" data-download-route="${i}">${icon('Download',16)}下载路线包（${r.ids.length} 步）</button>
@@ -117,7 +154,9 @@ function openLab(start='reduce') {
   });
   $('#bench-mode').onchange=e=>renderBench(e.target.value);
   renderBench('total');
-  switchTab(start==='benchmark'?'routes':start);
+  $('#journey-case').onchange=$('#journey-metric').onchange=renderJourney;
+  renderJourney();
+  switchTab(['benchmark','journey'].includes(start)?'routes':start);
   const input=$('#records'),topic=$('#topic'),out=$('#record-output');
   let backup=null;
   function update() {
