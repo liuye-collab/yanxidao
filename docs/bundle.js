@@ -9,6 +9,7 @@ function filledExample(skill) {
 function skillFile(skill) {
   return `---
 name: ${skillName(skill)}
+license: MIT
 description: "${skill.title}。当用户需要${skill.intro.slice(0,-1)}时使用。"
 ---
 
@@ -39,13 +40,19 @@ function bundleName(items) {
   return items.length && items.every(s=>s.group===1) ? 'yx-review' : 'yx-study';
 }
 
+// Each independently installable folder carries a license, separate from the model instructions.
+function skillFolder(name,content) {
+  return [[name+'/SKILL.md',content],[name+'/LICENSE.md',skillLicense]];
+}
+
 function packEntries(items,combine) {
   const name=bundleName(items);
-  if(!combine) return items.map(s=>[skillName(s)+'/SKILL.md',skillFile(s)]);
+  if(!combine) return items.flatMap(s=>skillFolder(skillName(s),skillFile(s)));
   const menu=items.map(s=>'- ['+s.title+'](references/'+s.id+'.md)').join('\n');
   const domains=[...new Set(items.map(s=>groups[s.group][0]))].join('、');
   const entry=`---
 name: ${name}
+license: MIT
 description: "研习岛。用户需要${domains}方面的帮助，或查找相关任务时使用。"
 ---
 
@@ -57,7 +64,7 @@ description: "研习岛。用户需要${domains}方面的帮助，或查找相�
 
 ${menu}
 `;
-  return [[name+'/SKILL.md',entry], ...items.map(s=>[
+  return [...skillFolder(name,entry), ...items.map(s=>[
     name+'/references/'+s.id+'.md', '# '+s.title+'\n\n'+s.prompt+'\n\n'+s.rules+'\n\n省 Token 技巧\n\n'+s.tip+'\n'
   ])];
 }
@@ -68,7 +75,7 @@ function skillZip(items,combine=false) {
   const names=new Set();
   if(!items.length)throw Error('请选择技能');
   for(const [name,text] of packEntries(items,combine)) {
-    if(!/^yx-[a-z0-9-]+\/(SKILL|references\/[a-z0-9-]+)\.md$/.test(name)|| names.has(name)) throw Error('无效的技能名');
+    if(!/^yx-[a-z0-9-]+\/(SKILL|LICENSE|references\/[a-z0-9-]+)\.md$/.test(name)|| names.has(name)) throw Error('无效的技能名');
     names.add(name);
     const file=enc.encode(name), data=enc.encode(text);
     let crc=0xffffffff;

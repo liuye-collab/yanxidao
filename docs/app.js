@@ -238,7 +238,7 @@ function showTab(tab) {
     $('#full').onchange=e=>{draft.full=e.target.checked;updateDraft()};
     updateDraft();
   } else if(tab==='install'){
-    wrap.innerHTML=`<h3>中文轻量版 · 本地 Codex</h3><p>下载包只含研习岛编写的一份 SKILL.md，无脚本和第三方文件。${link(localFile(s),'查看本站任务说明')}</p>
+    wrap.innerHTML=`<h3>中文轻量版 · 本地 Codex</h3><p>下载包内含研习岛编写的 SKILL.md 和 MIT 许可证 LICENSE.md，无脚本和第三方文件。${link(localFile(s),'查看本站任务说明')}</p>
       <button class="btn primary wide" data-action="single">${icon('Download',17)}下载本站技能 ZIP</button>
       <details><summary>查看技能文件内容</summary><pre>${esc(skillFile(s))}</pre></details>
       ${installSteps}<div class="row"><h3>安装后试一试</h3><button class="link" data-action="copy-usage">复制示例</button></div>
@@ -271,7 +271,7 @@ function pack() {
   const withStudy=state.study || state.collection || visible.some(s=>s.group===1);
   packPool=withStudy ? skills : researchSkills;
   selection=new Set(visible.map(s=>s.id));
-  modal('下载技能包','Package',`<p class="lead">这里下载研习岛编写的中文技能。可合为一个入口，也可分别安装。包内只有 Markdown，不包含关联的第三方项目。</p>
+  modal('下载技能包','Package',`<p class="lead">这里下载研习岛编写的中文技能。可合为一个入口，也可分别安装。每个技能目录都附有 MIT 许可证。包内只有 Markdown，不包含关联的第三方项目。</p>
     <div class="pick">
       <button data-pick="all">全部科研</button><button data-pick="visible">当前结果</button><button data-pick="saved">我的收藏</button><button data-pick="none">清空</button>
     </div><div class="checklist">${[...(withStudy?[1]:[]),...researchGroups].map(i=>`<fieldset><legend>${groups[i][0]}</legend>
@@ -302,7 +302,8 @@ function guide(about=false){
     <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p>
     <p>卡片标注精简模板的输入 token 数。本站用 ${link('https://github.com/openai/tiktoken','tiktoken')} 的 o200k_base 编码逐条计算。${researchSkills.length} 条科研模板合计 ${sumTokens(0)} 个输入 token，全部附加详细要求后为 ${sumTokens(1)} 个。此对比仅涉及本站两种文本，不含模型回答、技能加载和后续对话，不能换算成账号额度。</p>
     <p class="links">${link(gptURL,'ChatGPT 技能说明')} ${link(planURL,'Codex 套餐与用量')} ${link(guideURL,'技能目录与安装')}</p>`;
-  const credits=`<h3>中文包和 GitHub 项目</h3><p>研习岛收录 ${researchSkills.length} 个自行编写的中文科研任务，其中 ${researchSkills.filter(s=>s.source).length} 个附相关 GitHub 技能和固定提交。点卡片上的「GitHub」即可核对原文与适用范围。GitHub 版本可能需要联网、软件或额外额度，请按项目许可使用。</p>
+  const credits=`<h3>开源许可</h3><p>研习岛的网站源码和自写中文 Skills 使用 ${link('https://github.com/liuye-collab/yanxidao/blob/main/LICENSE','MIT 许可证')}。分发时请保留版权声明和许可声明。图标和关联的第三方技能按各自的许可使用。</p>
+    <h3>中文包和 GitHub 项目</h3><p>研习岛收录 ${researchSkills.length} 个自行编写的中文科研任务，其中 ${researchSkills.filter(s=>s.source).length} 个附相关 GitHub 技能和固定提交。点卡片上的「GitHub」即可核对原文与适用范围。GitHub 版本可能需要联网、软件或额外额度，请按项目许可使用。</p>
     <h3>数据与收藏</h3><p>本网站不接收你的论文、账号或密钥。收藏和界面偏好仅保存在当前浏览器中。向其他服务提交资料前，请先脱敏并确认有权使用。</p>`;
   modal(about?'来源与额度说明':'使用指南',about?'Info':'BookOpen',`<div class="article">${about ? usage+credits:basics+usage}</div>`);
 }
@@ -327,7 +328,7 @@ function act(action,b) {
     case 'pack':pack();break;
     case 'bundle':download(skills.filter(s=>selection.has(s.id)),$('#combine').checked);break;
     case 'single':download([activeSkill]);break;
-    case 'copy-local':copyValue('请检查我附上的研习岛 ZIP，仅将包内 yx- 开头且只含 SKILL.md 和可选 references 目录下 Markdown 文件的技能文件夹安装到个人 ~/.agents/skills/ 目录。先检查内容和路径，跳过同名技能，不执行脚本。安装后列出成功、跳过和失败项目，并给出一个调用示例。',b);break;
+    case 'copy-local':copyValue('请检查我附上的研习岛 ZIP，仅将包内 yx- 开头且只含 SKILL.md、LICENSE.md 和可选 references 目录下 Markdown 文件的技能文件夹安装到个人 ~/.agents/skills/ 目录。先检查内容和路径，保留 LICENSE.md，跳过同名技能，不执行脚本。安装后列出成功、跳过和失败项目，并给出一个调用示例。',b);break;
     case 'copy-source':copyValue($('#request').textContent,b);break;
     case 'copy-usage':copyValue($('#usage').textContent,b);break;
     case 'copy-prompt':copyValue(currentPrompt(),b);break;

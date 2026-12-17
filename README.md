@@ -2,7 +2,7 @@
 
 刚开始做科研，搜到几十篇论文，哪几篇值得先读？从一条具体问题开始。研习岛把从选题到投稿的 60 个常见任务整理成短指令，每个任务都有示例和省 Token 技巧。可以直接复制，也可以打包安装。
 
-[打开研习岛](https://liuye-collab.github.io/yanxidao/) · [试用题录精简](https://liuye-collab.github.io/yanxidao/#demo) · [看新手路线](https://liuye-collab.github.io/yanxidao/#routes) · [查看科研 Skill](skills/yx-study/SKILL.md) · [技能来源清单](https://liuye-collab.github.io/yanxidao/#sources) · [手机预览](media/phone.png)
+[打开研习岛](https://liuye-collab.github.io/yanxidao/) · [试用题录精简](https://liuye-collab.github.io/yanxidao/#demo) · [看新手路线](https://liuye-collab.github.io/yanxidao/#routes) · [查看科研 Skill](skills/yx-study/SKILL.md) · [技能来源清单](https://liuye-collab.github.io/yanxidao/#sources) · [MIT 开源许可](LICENSE) · [手机预览](media/phone.png)
 
 [![研习岛的文献检索、标题摘要初筛、论文精读和组会汇报等技能](media/preview.png)](https://liuye-collab.github.io/yanxidao/)
 
@@ -33,10 +33,10 @@
 直接复制下面这段话给支持技能安装的本地 Codex。
 
 ```text
-请用 $skill-installer 从 https://github.com/liuye-collab/yanxidao/tree/main/skills/yx-study 安装 yx-study。先核对 SKILL.md 和 references 下的 Markdown 文件。只安装这个技能目录，已有同名目录时不要覆盖。
+请用 $skill-installer 从 https://github.com/liuye-collab/yanxidao/tree/main/skills/yx-study 安装 yx-study。先核对 SKILL.md、LICENSE.md 和 references 下的 Markdown 文件。只安装这个技能目录，已有同名目录时不要覆盖。
 ```
 
-也可以在网页右上角点「下载技能包」。默认选中当前结果，点「全部科研」可以选齐 60 项。勾选「合为一个技能」后，解压出 yx-study，保留 references 子目录，把整个文件夹放在个人目录 `~/.agents/skills/` 下。Windows 对应 `%USERPROFILE%\.agents\skills\`。不勾选合并就可以分别安装选中的技能。
+也可以在网页右上角点「下载技能包」。默认选中当前结果，点「全部科研」可以选齐 60 项。勾选「合为一个技能」后，解压出 yx-study，保留 LICENSE.md 和 references 子目录，把整个文件夹放在个人目录 `~/.agents/skills/` 下。Windows 对应 `%USERPROFILE%\.agents\skills\`。不勾选合并就可以分别安装选中的技能。
 
 安装后在本地 Codex 输入 `$yx-study` 加上科研任务。比如，`$yx-study 帮我把这三篇摘要按样本、方法和结论整理成一张表。` 如果技能没有出现，重启 Codex 后再试。具体支持情况见 [Codex 技能指南](https://developers.openai.com/codex/skills/) 和 [ChatGPT 技能说明](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)。
 
@@ -48,12 +48,19 @@
 - **关联 GitHub**展示对应的第三方技能及其适用范围。点击卡片上的 GitHub 可查看仓库、目录、固定提交及原始 SKILL.md。第三方技能可能只覆盖其中一个步骤，例如统计代码排错关联的是 Stata 专用技能。
 - **[来源清单](https://liuye-collab.github.io/yanxidao/#sources)** 按 5 个板块列出 60 组对照，涉及 15 个第三方仓库。可导出 CSV 查看本站任务、外部文件、提交哈希与用途说明。2026-12-17 核对了固定版本文件及名称，未逐项运行第三方流程。
 
+## 开源许可
+
+研习岛的网站源码、配套脚本和文档，以及研习岛自写的中文 Skills（含精简指令和任务说明）使用 [MIT 许可证](LICENSE)。版权声明为 `Copyright (c) 2026 liuye-collab`。允许使用、修改、分发和商用。分发软件副本或实质性部分时，请一并保留版权声明与许可声明。每个可独立安装的技能目录均附有 `LICENSE.md`。
+
+- [Lucide 与 Feather 图标](docs/icons.js)沿用文件内各自的 ISC 和 MIT 许可声明。
+- 站内链接指向的第三方项目及其代码、文档和素材仍按各自的许可使用。研习岛的 MIT 许可不改变这些条款。
+
 ## 来源和使用边界
 
-- [关联项目及固定提交](docs/sources.js)用于核对原文。第三方项目的代码、许可和依赖以各自仓库为准。
+- [关联项目及固定提交](docs/sources.js)用于核对原文。第三方项目的依赖以各自仓库为准。
 - 卡片上的数字按 [tiktoken](https://github.com/openai/tiktoken) 的 o200k_base 编码预先计算，统计精简模板文本。填入示例后会显示示例的分词结果。模型、上下文、回答和工具都会影响实际消耗，不能据此推算账号额度。
 - 搜索、编辑、收藏和生成 ZIP 都在浏览器里完成。向对话工具提交材料前，请确认有使用权限，并去除个人敏感信息。引用、统计和研究结论需要回到原始资料核实。
-- 图标由 Lucide 提供，许可声明保留在 [icons.js](docs/icons.js)。首页插画使用 AI 生成。
+- 首页插画使用 AI 生成。
 
 ## 本地运行和检查
 
@@ -67,4 +74,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 如需联网复核来源，可运行 `python3 scripts/verify_sources.py`。该脚本通过 curl 只读取固定提交下的公开 SKILL.md，检查名称、说明字段及正文是否存在，不执行外部代码。
 
-如需更改技能，可编辑 `docs/catalog.js`。更新后使用 Python 和 tiktoken 0.14.0 运行 `python3 scripts/count_tokens.py`，再运行 `node scripts/skill.mjs --write` 同步一体版，最后重新执行上述检查。
+如需更改技能，可编辑 `docs/catalog.js`。更新后使用 Python 和 tiktoken 0.14.0 运行 `python3 scripts/count_tokens.py`，再运行 `node scripts/skill.mjs --write` 同步一体版及许可证副本，最后重新执行上述检查。根目录 `LICENSE` 是网站打包时使用的许可原文，`docs/license.js` 由该命令自动生成。

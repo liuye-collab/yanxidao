@@ -4,9 +4,12 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const context={Blob,TextEncoder};
-const inputs=['icons','catalog','counts','sources','bundle','provenance','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
+const inputs=['icons','catalog','counts','sources','license','bundle','provenance','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
 const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks,relatedFile,localFile,sourceStats,sourceSections,sourceCSV})',context);
 const {skills,sources,tokenCounts}=api;
+const license=readFileSync('LICENSE','utf8');
+assert.match(license,/^MIT License\n\nCopyright \(c\) 2026 liuye-collab\n/);
+assert.ok(readFileSync('docs/index.html','utf8').includes('https://github.com/liuye-collab/yanxidao/blob/main/LICENSE'));
 const ids=new Set(skills.map(s=>s.id));
 assert.equal(ids.size,skills.length);
 const {researchSkills, researchGroups, parseRecords, recordText, shortcuts} = api;
@@ -67,7 +70,14 @@ for(const combine of [true,false]) {
   for (const batch of [skills,researchSkills,skills.filter(s=>s.group===1),skills.slice(0,1),skills.filter(s=>s.group===2)]){
     const out=api.packEntries(batch,combine);
     const paths=out.map(([name])=>name);
-    assert.equal(new Set(paths).size,batch.length+Number(combine));
+    assert.equal(new Set(paths).size,combine?batch.length+2:batch.length*2);
+    const folders=new Set(paths.map(path=>path.split('/')[0]));
+    assert.equal(folders.size,combine?1:batch.length);
+    const entries=new Map(out);
+    for(const folder of folders) {
+      assert.equal(entries.get(folder+'/LICENSE.md'),license);
+      assert.match(entries.get(folder+'/SKILL.md'),/^---\nname: [^\n]+\nlicense: MIT\n/);
+    }
     for(const [path,content] of out){
       assert.ok(!path.includes('..'));
       assert.doesNotMatch(content,/undefined|TODO/);

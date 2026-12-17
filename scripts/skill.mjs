@@ -3,12 +3,17 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { strict as assert } from 'node:assert';
-const code=['catalog','bundle'].map(name=>readFileSync('docs/'+name+'.js','utf8')).join('\n');
-const files=runInNewContext(code+';[...packEntries(researchSkills,true),...packEntries(skills.filter(s=>s.group===1),true)]');
 const write=process.argv.includes('--write');
+const license=readFileSync('LICENSE','utf8');
+assert.match(license,/^MIT License\n\nCopyright \(c\) 2026 liuye-collab\n/);
+const licenseJS='// Generated from LICENSE by node scripts/skill.mjs --write.\nconst skillLicense = '+JSON.stringify(license)+';\n';
+if(write) writeFileSync('docs/license.js',licenseJS);
+assert.equal(readFileSync('docs/license.js','utf8'),licenseJS,'Refresh the license with node scripts/skill.mjs --write');
+const code=['catalog','license','bundle'].map(name=>readFileSync('docs/'+name+'.js','utf8')).join('\n');
+const files=runInNewContext(code+';[...packEntries(researchSkills,true),...packEntries(skills.filter(s=>s.group===1),true)]');
 if(write) for(const name of ['yx-study','yx-review'])mkdirSync('skills/'+name+'/references',{recursive:true});
 for(const [name,content] of files){
-  assert.match(name,/^yx-(study|review)\/(SKILL|references\/[a-z0-9-]+)\.md$/);
+  assert.match(name,/^yx-(study|review)\/(SKILL|LICENSE|references\/[a-z0-9-]+)\.md$/);
   const dest='skills/'+name;
   if(write) writeFileSync(dest,content);
   assert.equal(readFileSync(dest,'utf8'),content,dest);
@@ -19,4 +24,4 @@ for(const name of ['yx-study','yx-review']){
   const actual=readdirSync('skills/'+path).filter(file=>file.endsWith('.md')).map(file=>path+file).sort();
   assert.equal(actual.join(),expected.join(),path);
 }
-console.log('Verified both skill menus and '+(files.length-2)+' references.');
+console.log('Verified both skill menus, licenses and '+files.filter(([name])=>name.includes('/references/')).length+' references.');

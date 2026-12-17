@@ -1,5 +1,6 @@
 ---
 name: yx-review
+license: MIT
 description: "研习岛。用户需要学习工具方面的帮助，或查找相关任务时使用。"
 ---
 
