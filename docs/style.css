@@ -456,3 +456,39 @@ footer a:hover{color:var(--blue)}
   .provenance-bar svg{display:none}
   .source-stats{font-size:.75rem}
 }
+
+/* 分项填写和新手路线 */
+#route-link,.prompt-tools #toggle-fields,.prompt-tools #toggle-fields[hidden]+button{margin-left:auto}
+#route-link{margin-right:10px}
+.prompt-tools{flex-wrap:wrap;gap:6px 16px}
+#prompt-fields{margin-top:12px}
+#prompt-fields label{font-size:.91rem;font-weight:550;color:var(--ink)}
+#prompt-fields textarea{font-weight:400;min-height:64px;margin:5px 0 10px;padding:9px 12px;line-height:1.5}
+#prompt-text:read-only{background:var(--tint);color:var(--body);font-size:.94rem;min-height:80px}
+.outcome{margin:14px 0 0;font-size:.93rem}
+.outcome b{display:block;font-weight:600;color:var(--ink)}
+.dialog-body #copy-hint{margin:10px 0 0}
+#routes>.lab-help{margin-top:0}
+.route-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:16px 0 12px}
+.route-actions .btn{padding:0 13px}
+.route-example{padding:12px;background:var(--tint);border-radius:10px;font-size:.9rem;line-height:1.7}
+.route-example code{padding:0;font-weight:600;color:var(--ink);font-size:.95em}
+.route-help{margin-bottom:0}
+@media(max-width:550px){
+  #provenance-label span{display:none}
+  #route-link{margin-right:4px}
+  .route-actions{gap:10px 12px}
+  .route-actions button{font-size:.86rem}
+  .route-actions .btn{padding:0 10px}
+}
+@media(max-width:380px){
+  .route-actions{justify-content:space-between}
+  .route-actions button{font-size:.8rem;gap:4px}
+  #route-link{margin-right:0}
+}
+
+.route-counts>div{display:grid;grid-template-columns:5em 1fr 3em;align-items:center;gap:12px;margin:5px 0;font-size:.94rem}
+.route-counts b{text-align:right;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.route-counts meter{width:100%;height:17px;accent-color:var(--blue)}
+.route-counts meter::-webkit-meter-bar{border:0;background:var(--tint)}
+.route-counts meter::-webkit-meter-optimum-value{background:var(--blue);border-radius:6px}

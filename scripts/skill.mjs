@@ -10,18 +10,22 @@ const licenseJS='// Generated from LICENSE by node scripts/skill.mjs --write.\nc
 if(write) writeFileSync('docs/license.js',licenseJS);
 assert.equal(readFileSync('docs/license.js','utf8'),licenseJS,'Refresh the license with node scripts/skill.mjs --write');
 const code=['catalog','license','bundle'].map(name=>readFileSync('docs/'+name+'.js','utf8')).join('\n');
-const files=runInNewContext(code+';[...packEntries(researchSkills,true),...packEntries(skills.filter(s=>s.group===1),true)]');
-if(write) for(const name of ['yx-study','yx-review'])mkdirSync('skills/'+name+'/references',{recursive:true});
+const files=runInNewContext(code+';[...packEntries(researchSkills,true),...packEntries(skills.filter(s=>s.group===1),true),...shortcuts.flatMap(routeEntries)]');
+const folders=new Set(files.map(([path])=>path.split('/')[0]));
+assert.equal(folders.size,7);
 for(const [name,content] of files){
-  assert.match(name,/^yx-(study|review)\/(SKILL|LICENSE|references\/[a-z0-9-]+)\.md$/);
+  assert.match(name,/^yx-[a-z0-9-]+\/(SKILL|LICENSE|references\/[a-z0-9-]+)\.md$/);
   const dest='skills/'+name;
-  if(write) writeFileSync(dest,content);
+  if(write) {
+    mkdirSync(dest.slice(0,dest.lastIndexOf('/')),{recursive:true});
+    writeFileSync(dest,content);
+  }
   assert.equal(readFileSync(dest,'utf8'),content,dest);
 }
-for(const name of ['yx-study','yx-review']){
+for(const name of folders){
   const path=name+'/references/';
   const expected=files.map(([file])=>file).filter(file=>file.startsWith(path)).sort();
   const actual=readdirSync('skills/'+path).filter(file=>file.endsWith('.md')).map(file=>path+file).sort();
   assert.equal(actual.join(),expected.join(),path);
 }
-console.log('Verified both skill menus, licenses and '+files.filter(([name])=>name.includes('/references/')).length+' references.');
+console.log('Verified '+folders.size+' skill menus, licenses and '+files.filter(([name])=>name.includes('/references/')).length+' references.');

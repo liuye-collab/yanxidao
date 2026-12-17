@@ -1,6 +1,6 @@
 # 研习岛 · 科研新手的 AI 技能库
 
-刚开始做科研，搜到几十篇论文，哪几篇值得先读？从一条具体问题开始。研习岛把从选题到投稿的 60 个常见任务整理成短指令，每个任务都有示例和省 Token 技巧。可以直接复制，也可以打包安装。
+刚开始做科研，搜到几十篇论文，哪几篇值得先读？从一条具体问题开始。研习岛把从选题到投稿的 60 个常见任务整理成短指令，点开任意任务，选「分项填写」，把你已有的材料填进对应位置。复制前能预览完整指令，拿到回答后可以对照输出格式和核对要点检查。
 
 [打开研习岛](https://liuye-collab.github.io/yanxidao/) · [试用题录精简](https://liuye-collab.github.io/yanxidao/#demo) · [看新手路线](https://liuye-collab.github.io/yanxidao/#routes) · [查看科研 Skill](skills/yx-study/SKILL.md) · [技能来源清单](https://liuye-collab.github.io/yanxidao/#sources) · [MIT 开源许可](LICENSE) · [手机预览](media/phone.png)
 
@@ -26,7 +26,21 @@
 | 论文写作 | 10 | 开题提纲、综述结构、方法段、讨论与局限、图文核对、引文检查 |
 | 汇报投稿 | 9 | 组会 PPT 提纲、答辩演练、学术海报、期刊选择、审稿回复 |
 
-「省 Token 工具」另有 5 条新手路线和 8 条提问技巧。只用一次时可直接复制精简指令，需要更具体的约束再勾选「附加详细要求」。
+只用一次时可以直接复制精简指令，需要更具体的约束再勾选「附加详细要求」。网页上的核对要点留给你自己检查，不会自动加进复制的指令。分项填写的材料仅在当前弹窗内使用，请先脱敏。
+
+## 选择一条新手路线
+
+进入[新手路线](https://liuye-collab.github.io/yanxidao/#routes)，从当前步骤开始。手里已经有题录就点「标题摘要初筛」，无需重新检索。经常做同一类工作，可以下载一条路线，安装后用对应的名称调用。
+
+| 想完成的事 | 包内步骤 | 安装后调用 |
+| --- | --- | --- |
+| 把方向收窄到开题问题 | 选题、研究问题、设计检查、开题提纲 | [`$yx-start-topic`](skills/yx-start-topic/SKILL.md) |
+| 从一批论文挑出值得读的几篇 | 检索、初筛、精读、文献对照表 | [`$yx-read-papers`](skills/yx-read-papers/SKILL.md) |
+| 第一次处理数据 | 数据字典、数据概览、方法选择、结果解读、图表 | [`$yx-analyze-data`](skills/yx-analyze-data/SKILL.md) |
+| 把阅读笔记整理成综述 | 对照表、研究脉络、综述提纲、引文核对 | [`$yx-write-review`](skills/yx-write-review/SKILL.md) |
+| 准备组会 | 精读、文献对照表、汇报提纲 | [`$yx-group-meeting`](skills/yx-group-meeting/SKILL.md) |
+
+每条路线把已有任务组合成一个可安装的中文 Skill。已装 60 项合一版的同学直接用 `$yx-study` 就行。以文献路线为例，按 o200k_base 计算，它的 `SKILL.md` 为 308 个输入 token，60 项合一版的入口文件为 1,083 个。这里只比较入口文件，不含具体任务说明、论文材料、工具调用和回答。
 
 ## 在 Codex 里反复使用
 
@@ -74,4 +88,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 如需联网复核来源，可运行 `python3 scripts/verify_sources.py`。该脚本通过 curl 只读取固定提交下的公开 SKILL.md，检查名称、说明字段及正文是否存在，不执行外部代码。
 
-如需更改技能，可编辑 `docs/catalog.js`。更新后使用 Python 和 tiktoken 0.14.0 运行 `python3 scripts/count_tokens.py`，再运行 `node scripts/skill.mjs --write` 同步一体版及许可证副本，最后重新执行上述检查。根目录 `LICENSE` 是网站打包时使用的许可原文，`docs/license.js` 由该命令自动生成。
+如需更改技能，可编辑 `docs/catalog.js`。更新后运行 `node scripts/skill.mjs --write` 同步整合包、路线包及许可证副本，再使用 Python 和 tiktoken 0.14.0 运行 `python3 scripts/count_tokens.py`，最后重新执行上述检查。根目录 `LICENSE` 是网站打包时使用的许可原文，`docs/license.js` 由该命令自动生成。

@@ -1,31 +1,4 @@
 // 这三个面板共享内存里的题录。关闭后丢弃，原文和研究主题不写入本地存储或 URL。
-const shortcuts = [
-  {
-    title:'导师给了一个方向，我该从哪开始？',
-    plan:'先说清能拿到的资料、时间和研究对象。挑定一个问题，再展开设计，避免一上来生成整篇开题报告。',
-    ids:['topic-explorer','research-question','design-check','proposal-outline']
-  },
-  {
-    title:'搜出几十篇文章，先看哪几篇？',
-    plan:'先用题名、摘要和研究问题排优先级。保留不确定项，核对原文再决定取舍。正式系统综述还需按方案复核。',
-    ids:['literature-search','abstract-screen','paper-reader','evidence-table']
-  },
-  {
-    title:'第一次分析数据，需要把整个表发出去吗？',
-    plan:'先给研究设计、变量字典和几行脱敏样例，确认统计方法。要计算真实结果时再用完整、合规的数据执行。',
-    ids:['data-dictionary','data-overview','stats-choice','results-reader','chart-guide']
-  },
-  {
-    title:'读完文献，怎么把它写成综述？',
-    plan:'先比较对象和方法，再按研究问题组织论点。让 AI 标明每个论点的材料编号，逐条回原文核对。',
-    ids:['evidence-table','review-timeline','review-outline','reference-check']
-  },
-  {
-    title:'明天组会，怎么准备汇报？',
-    plan:'先用一张证据表确定要讲的结论，再做汇报提纲。每页只交代一个问题，按需补图或准备追问。',
-    ids:['paper-reader','evidence-table','lab-meeting']
-  }
-];
 const tricks = [
   ['先说明你要做的决定','把“帮我看看这些文献”换成“我研究大学生睡眠，先按相关性排序，每篇只给编号和一句依据”。'],
   ['拿小样试一次','先挑两三条题录，确认表头、分类和缺项的写法。改一张小表比重做几十条更省。'],
@@ -60,9 +33,25 @@ function openLab(start='reduce') {
       </div>
       <p class="hint">只按标题判断可能遗漏重要研究。结果用于安排阅读顺序，正式纳入或排除需核对原文。</p>
     </section>
-    <section id="routes" class="lab-section" hidden>${shortcuts.map((r,i)=>`
+    <section id="routes" class="lab-section" hidden>
+      <p class="lab-help">点任一步可复制指令。经常用这套流程，可以只装这条路线。</p>
+      ${shortcuts.map((r,i)=>`
       <details class="route" ${i===1?'open':''}><summary>${r.title}</summary><p>${r.plan}</p>
-      <div class="path-steps">${r.ids.map((key,j)=>`<button data-route="${key}"><span>${j+1}</span>${byId(key).title}</button>`).join('')}</div></details>`).join('')}
+      <div class="path-steps">${r.ids.map((key,j)=>`<button data-route="${key}"><span>${j+1}</span>${byId(key).title}</button>`).join('')}</div>
+      <div class="route-actions">
+        <button class="btn primary" data-download-route="${i}">${icon('Download',16)}下载路线包（${r.ids.length} 步）</button>
+        <button class="link" data-copy-route="${i}">${icon('Copy',15)}复制调用示例</button>
+      </div>
+      <div class="route-example"><code>$${r.name}</code> ${esc(r.example)}</div></details>`).join('')}
+      <details class="route-help"><summary>按路线安装，入口说明能短多少？</summary>
+        <p class="lab-help">每个包用一份 SKILL.md 说明有哪些任务。这里只比较这份文件的输入 token 数，按 o200k_base 分词。</p>
+        <div class="route-counts">${[...shortcuts,{label:'60 项合一',name:'yx-study'}].map(r=>`
+          <div><span>${r.label}</span><meter aria-label="${r.label}入口文件的 token 数" min="0" max="${entryCounts['yx-study']}" value="${entryCounts[r.name]}"></meter><b>${entryCounts[r.name]}</b></div>`).join('')}</div>
+        <p class="lab-help">实际用量还受任务说明、材料、对话历史和回答长度影响。已装合一版就能完成这些任务，无需重复安装。</p>
+      </details>
+      <details class="route-help"><summary>下载后怎么安装和使用？</summary>
+      <p>每条路线是一个独立的中文 Skill，内含任务说明和 MIT 许可证。装好后，用上方的调用示例试一试。</p>
+      ${installSteps}</details>
     </section>
     <section id="tips" class="lab-section" hidden>${tricks.map(([title,txt])=>`<div class="tip-block"><h3>${title}</h3><p>${txt}</p></div>`).join('')}</section>`);
   function switchTab(id) {
@@ -71,6 +60,14 @@ function openLab(start='reduce') {
     $('.dialog-body').scrollTop=0;
   }
   $$('[data-lab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.lab));
+  $$('[data-download-route]').forEach(b=>b.onclick=()=>{
+    const route=shortcuts[b.dataset.downloadRoute];
+    downloadZip(zipEntries(routeEntries(route)),route.name);
+  });
+  $$('[data-copy-route]').forEach(b=>b.onclick=()=>{
+    const route=shortcuts[b.dataset.copyRoute];
+    copyValue('$'+route.name+' '+route.example,b);
+  });
   // 暂存表单节点，返回路线时保留输入和展开状态。关闭弹窗后不持久化。
   $$('[data-route]').forEach(b=>b.onclick=()=>{
     const body=$('.dialog-body');

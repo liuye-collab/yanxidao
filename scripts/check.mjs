@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const context={Blob,TextEncoder};
 const inputs=['icons','catalog','counts','sources','license','bundle','provenance','records','lab'].map(f=>readFileSync('docs/'+f+'.js','utf8')).join('\n');
-const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks,relatedFile,localFile,sourceStats,sourceSections,sourceCSV})',context);
+const api=vm.runInNewContext(inputs+';({skills,groups,shapes,sources,tokenCounts,entryCounts,routeEntries,zipEntries,fillPrompt,packEntries,skillZip,filledExample,researchSkills,researchGroups,parseRecords,recordText,screenPrompt,demoInputs,demoCounts,shortcuts,tricks,relatedFile,localFile,sourceStats,sourceSections,sourceCSV})',context);
 const {skills,sources,tokenCounts}=api;
 const license=readFileSync('LICENSE','utf8');
 assert.match(license,/^MIT License\n\nCopyright \(c\) 2026 liuye-collab\n/);
@@ -29,7 +29,32 @@ assert.deepEqual(new Set(skills.map(s=>s.source)),new Set(Object.keys(sources)))
 for(const [,icon] of api.groups)assert.ok(api.shapes[icon]);
 assert.equal(shortcuts.length,5);
 assert.equal(api.tricks.length,8);
-for(const route of shortcuts)for(const id of route.ids)assert.ok(researchSkills.some(s=>s.id===id),id);
+const routeNames=new Set(shortcuts.map(route=>route.name));
+assert.equal(routeNames.size,shortcuts.length);
+assert.equal(api.fillPrompt('【主题】和【资料】',['$&【原文】','  ']),'$&【原文】和【资料】');
+assert.throws(()=>api.routeEntries({ids:['bad-id']}));
+assert.throws(()=>api.routeEntries({ids:['paper-reader','paper-reader']}));
+for(const route of shortcuts){
+  assert.match(route.name,/^yx-[a-z0-9-]+$/);
+  assert.ok(route.label && route.example && route.description);
+  assert.ok(!ids.has(route.name.slice(3)));
+  assert.ok(api.entryCounts[route.name]>0 && api.entryCounts[route.name]<api.entryCounts['yx-study']);
+  const entries=new Map(api.routeEntries(route));
+  assert.equal(entries.size,route.ids.length+2);
+  const folder=route.name+'/';
+  const menu=entries.get(folder+'SKILL.md');
+  assert.ok(menu.startsWith('---\nname: '+route.name+'\n'));
+  assert.ok(menu.includes(route.plan));
+  assert.equal(entries.get(folder+'LICENSE.md'),license);
+  assert.deepEqual([...menu.matchAll(/\(references\/([\w-]+)\.md\)/g)].map(m=>m[1]),Array.from(route.ids));
+  for(const id of route.ids){
+    const task=researchSkills.find(s=>s.id===id);
+    const ref=entries.get(folder+'references/'+id+'.md');
+    for(const field of ['prompt','rules','format','check','tip']) assert.ok(ref.includes(task[field]),id+' '+field);
+  }
+  const zip=Buffer.from(await api.zipEntries(entries).arrayBuffer());
+  assert.equal(zip.readUInt16LE(zip.length-12),entries.size);
+}
 assert.equal(parseRecords('  ').length,0);
 const plain=parseRecords('标题：第一篇\r\n摘要：测试\r\n\r\nTitle: Another paper\nAbstract: Some text');
 assert.equal(plain.length,2);
@@ -51,7 +76,10 @@ for (const s of skills) {
   assert.ok(api.groups[s.group] && api.shapes[s.icon]);
   assert.equal(s.prompt.match(/【[^】]+】/g).length,s.example.length);
   assert.doesNotMatch(api.filledExample(s),/【|undefined/);
-  assert.ok(s.tip?.length>10);
+  assert.ok(s.tip?.length>10 && s.format?.length>5 && s.check?.length>10);
+  const body=api.packEntries([s],false)[0][1];
+  assert.ok(body.includes(s.format)&&body.includes(s.check));
+  assert.equal(api.fillPrompt(s.prompt,[]),s.prompt);
   assert.ok(api.packEntries([s],false)[0][1].includes(s.tip));
   const counts=tokenCounts[s.id];
   assert.ok(counts.base[0]>0&&counts.base[1]>counts.base[0]&&counts.example[1]>counts.example[0]);

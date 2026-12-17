@@ -38,7 +38,7 @@ function themeIcon() {
   $('#mode').setAttribute('aria-label',$('#mode').title);
 }
 
-async function copyValue(text,button) {
+async function copyValue(text,button,hasBlanks=text.includes('【')) {
   let ok=false;
   try {await navigator.clipboard.writeText(text);ok=true} catch {
     const field=document.createElement('textarea');
@@ -60,13 +60,17 @@ async function copyValue(text,button) {
     button.innerHTML=icon('Check',16)+'已复制';
     setTimeout(()=>{button.innerHTML=initial;delete button.dataset.copied},1900);
   }
-  toast(text.includes('【')?'指令已复制，记得替换【】里的内容':'已复制到剪贴板');
+  toast(hasBlanks?'指令已复制，记得替换【】里的内容':'已复制到剪贴板');
 }
 function download(items,combine=false) {
+  const name=combine?bundleName(items):(items.length===1?skillName(items[0]):'yanxidao-'+items.length+'-skills');
+  downloadZip(skillZip(items,combine),name);
+}
+function downloadZip(blob,name) {
   const a=document.createElement('a');
-  const url=URL.createObjectURL(skillZip(items,combine));
+  const url=URL.createObjectURL(blob);
   a.href=url;
-  a.download=combine?bundleName(items)+'.zip':(items.length===1?skillName(items[0]):'yanxidao-'+items.length+'-skills')+'.zip';
+  a.download=name+'.zip';
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),25000);
   toast('已发起下载，解压后按安装说明放入技能目录');
@@ -149,8 +153,9 @@ function render() {
   $('#cards').className=state.view;
   $('#cards').innerHTML=found.map(card).join('');
   const info=sourceStats(found);
-  $('#provenance-label').textContent='本站编写 '+info.total+' 项 · 关联 '+info.repos+' 个 GitHub 仓库';
+  $('#provenance-label').innerHTML=`<span>本站编写 </span>${info.total} 项 · 关联 ${info.repos} 个<span> GitHub</span> 仓库`;
   const studyOnly=state.study || (found.length>0 && found.every(s=>s.group===1));
+  $('#route-link').hidden=studyOnly;
   $('[data-action=directory]').dataset.library=studyOnly?'study':'research';
   $('[data-action=directory]').title=studyOnly?'查看学习工具来源':'查看所有科研技能来源';
   $('#result-bar').hidden=!state.collection&&!state.category&&!hasQuery;
@@ -212,7 +217,7 @@ function optionsHeader(s) {
 }
 let activeSkill, draft, selection, packPool;
 function detail(s,tab='prompt',returnToLab) {
-  activeSkill=s; draft={text:s.prompt,example:false,full:false};
+  activeSkill=s; draft={text:s.prompt,full:false};
   modal(s.title,s.icon,optionsHeader(s),s);
   if(returnToLab){
     $('.dialog-body').insertAdjacentHTML('afterbegin','<button class="link back-lab">‹ 返回新手路线</button>');
@@ -224,17 +229,36 @@ function showTab(tab) {
   const s=activeSkill, name=skillName(s), wrap=$('#tab-content');
   $$('[data-detail]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.detail===tab));
   if(tab==='prompt'){
-    wrap.innerHTML=`<div class="row"><label for="prompt-text">编辑指令</label><button class="link" data-action="example">填入示例</button></div>
+    wrap.innerHTML=`<div class="row prompt-tools">
+        <label for="prompt-text">编辑指令</label>
+        <button class="link" id="toggle-fields" aria-expanded="false" aria-controls="prompt-fields">分项填写</button>
+        <button class="link" data-action="example">填入示例</button>
+      </div>
+      <div id="prompt-fields" hidden></div>
       <textarea id="prompt-text" rows="4" spellcheck="false"></textarea>
       <div class="row instruction-options"><label><input type="checkbox" id="full">附加详细要求</label><small id="length"></small></div>
       <div id="rules" hidden>${s.rules}</div>
       <small class="meter-note" id="meter"></small>
       <div class="tip-box"><strong>${icon('Lightbulb',17)}省 Token 技巧</strong>${esc(s.tip)}</div>
-      <p class="hint">把【】换成你的材料，再复制到 AI 对话框。</p>
+      <details class="outcome"><summary>看输出格式和核对要点</summary>
+        <p><b>建议输出</b>${esc(s.format)}</p><p><b>拿到结果后</b>${esc(s.check)}</p>
+      </details>
+      <p class="hint" id="copy-hint"></p>
       <button class="btn primary wide" data-action="copy-prompt">${icon('Copy',17)}复制指令</button>`;
-    $('#prompt-text').value=draft.text;
+    renderFields();
     $('#full').checked=draft.full;
-    $('#prompt-text').oninput=e=>{draft.text=e.target.value;updateDraft()};
+    $('#prompt-text').oninput=e=>{
+      draft.text=e.target.value;
+      draft.form=null;
+      updateDraft();
+    };
+    $('#toggle-fields').onclick=()=>{
+      if(!draft.form)draft.form={template:draft.text,values:[]};
+      draft.guided=!draft.guided;
+      renderFields();
+      updateDraft();
+      (draft.guided?$('#prompt-fields textarea'):$('#prompt-text')).focus({preventScroll:true});
+    };
     $('#full').onchange=e=>{draft.full=e.target.checked;updateDraft()};
     updateDraft();
   } else if(tab==='install'){
@@ -256,6 +280,44 @@ function showTab(tab) {
   }
   $('.dialog-body').scrollTop=0;
 }
+// 只替换本次打开表单时已有的占位符，用户材料中的【】及替换字符原样保留。
+function unfilledCount() {
+  const template=draft.form?.template??draft.text;
+  return [...template.matchAll(/【[^】]+】/g)].filter((_,i)=>!draft.form?.values[i]?.trim()).length;
+}
+function renderFields() {
+  const box=$('#prompt-fields'),preview=$('#prompt-text');
+  box.hidden=!draft.guided;
+  preview.readOnly=!!draft.guided;
+  preview.value=draft.text;
+  $('.prompt-tools label').textContent=draft.guided?'指令预览':'编辑指令';
+  $('#toggle-fields').setAttribute('aria-expanded',String(!!draft.guided));
+  $('#toggle-fields').textContent=draft.guided?'自由编辑':'分项填写';
+  box.replaceChildren();
+  if(!draft.guided)return;
+  const {template,values}=draft.form;
+  const labels=[...activeSkill.prompt.matchAll(/【([^】]+)】/g)].map(m=>m[1]);
+  const fields=[...template.matchAll(/【([^】]+)】/g)];
+  fields.forEach(([,label],index)=>{
+    const row=document.createElement('label');
+    row.textContent=label;
+    const input=document.createElement('textarea');
+    input.rows=2;
+    input.autocomplete='off';
+    input.spellcheck=false;
+    input.value=values[index]||'';
+    const example=activeSkill.example[labels.indexOf(label)];
+    input.placeholder=example?'例如，'+example:'填入你的材料';
+    input.oninput=()=>{
+      values[index]=input.value;
+      draft.text=fillPrompt(template,values);
+      preview.value=draft.text;
+      updateDraft();
+    };
+    row.append(input);
+    box.append(row);
+  });
+}
 function currentPrompt() {return draft.text.trim()+(draft.full?'\n'+activeSkill.rules:'')}
 function updateDraft() {
   $('#rules').hidden=!draft.full;
@@ -263,7 +325,10 @@ function updateDraft() {
   const pair=draft.text===activeSkill.prompt ? stats.base : draft.text===filledExample(activeSkill) ? stats.example : null;
   $('#length').textContent=pair ? pair[Number(draft.full)]+' tokens' : Array.from(currentPrompt()).length+' 字符';
   $('#meter').textContent=pair ? '按 o200k_base 计算，精简版比详细版少 '+(pair[1]-pair[0])+' 个输入 token。' : '编辑后仅显示字符数，未重新分词。';
-  $('[data-action=example]').textContent=draft.example?'恢复模板':'填入示例';
+  const remaining=unfilledCount();
+  $('#toggle-fields').hidden=!remaining&&!draft.form;
+  $('[data-action=example]').textContent=draft.before?'恢复原文':'填入示例';
+  $('#copy-hint').textContent=remaining ? '还有 '+remaining+' 项【】待填，也可以先复制模板。' : '核对材料并去除个人信息，再复制到 AI 对话框。';
   $('[data-action=copy-prompt]').disabled=!draft.text.trim();
 }
 function pack() {
@@ -295,8 +360,8 @@ function guide(about=false){
     <p>在技能卡片上点「复制指令」，把【】里的文字换成自己的情况后发送。点卡片标题还能填入示例、编辑指令或附加详细要求。</p>
     <button class="btn subtle" data-action="try-one">${icon('MousePointerClick',17)}试一下论文精读</button>
     <h3>第一次做科研，从哪里开始？</h3><p>按手头的任务选择新手路线。文献多时，先用题录精简工具保留题名和摘要，检查后再复制。</p>
-    <button class="btn subtle" data-action="routes">看新手路线</button> <button class="btn subtle" data-action="lab">试用题录精简</button>
-    <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「本站下载」。想一次选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
+    <button class="btn subtle" data-action="routes">按路线下载</button> <button class="btn subtle" data-action="lab">试用题录精简</button>
+    <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「本站下载」。第一次使用可在「新手路线」里按方向选择一套技能。想自己选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
     <p>例如，单独安装论文精读助手后输入 <code>$yx-paper-reader 我想看懂这项研究怎么测量睡眠质量，下面是方法段……</code></p>`;
   const usage=`<h3>免费版和 Plus 可以用吗？</h3><p>能使用文字对话就能粘贴指令。自定义技能安装入口、可用功能和额度取决于套餐与客户端。</p>
     <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p>
@@ -331,12 +396,12 @@ function act(action,b) {
     case 'copy-local':copyValue('请检查我附上的研习岛 ZIP，仅将包内 yx- 开头且只含 SKILL.md、LICENSE.md 和可选 references 目录下 Markdown 文件的技能文件夹安装到个人 ~/.agents/skills/ 目录。先检查内容和路径，保留 LICENSE.md，跳过同名技能，不执行脚本。安装后列出成功、跳过和失败项目，并给出一个调用示例。',b);break;
     case 'copy-source':copyValue($('#request').textContent,b);break;
     case 'copy-usage':copyValue($('#usage').textContent,b);break;
-    case 'copy-prompt':copyValue(currentPrompt(),b);break;
+    case 'copy-prompt':copyValue(currentPrompt(),b,unfilledCount()>0);break;
     case 'example':
-      if(!draft.example)draft.before=draft.text;
-      draft.example=!draft.example;
-      draft.text=draft.example?filledExample(activeSkill):draft.before;
-      $('#prompt-text').value=draft.text;
+      draft=draft.before
+        ? {...draft.before,full:draft.full}
+        : {text:filledExample(activeSkill),before:draft,full:draft.full};
+      renderFields();
       updateDraft();break;
     case 'close':closeModal();break;
   }
@@ -372,6 +437,8 @@ panel.addEventListener('click',e=>{
   }
 });
 panel.addEventListener('close',()=>{
+  draft=null;
+  activeSkill=null;
   if(['#demo','#routes','#sources'].includes(location.hash))history.replaceState(null,'','#explore');
   document.body.classList.remove('modal-open');
   $('#toast').hidden=true;document.body.append($('#toast'));panel.replaceChildren();
