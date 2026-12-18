@@ -67,6 +67,7 @@ function renderJourney() {
   const metric=$('#journey-metric').value,caseId=$('#journey-case').value,mode=$('#journey-mode').value;
   const [,,,left,right]=compareModes[mode];
   const rows=journeyRows(metric,caseId,mode);
+  $('#journey-context').textContent=(mode==='batch'?'同用五套新版 Skills，比较六轮和三轮提问。':'')+'用世锦赛百米数据模拟组会汇报，本科生和研一新生各测两次。';
   const num=n=>n.toLocaleString('en-US');
   const change=(a,b)=>!a?(b?'+'+num(b):'持平'):a===b?'持平':(b>a?'+':'−')+(100*Math.abs(a-b)/a).toFixed(1)+'%';
   $('#journey-left').textContent=left;
@@ -74,17 +75,90 @@ function renderJourney() {
   $('#journey-table tbody').innerHTML=rows.map(([name,a,b])=>`<tr><th scope="row">${name}</th><td>${num(a)}</td><td>${num(b)}</td><td>${change(a,b)}</td></tr>`).join('');
   const [,a,b]=rows.at(-1);
   const unit=metric==='commands'?' 次命令':' 个 token';
+  const ratio=$('#journey-change');
+  ratio.hidden=!a||a===b;
+  ratio.textContent=change(a,b);
+  const max=Math.max(a,b,1);
+  $('#journey-bars').innerHTML=[[left,a],[right,b]].map(([name,n])=>`<div><span>${name}</span><span class="track"><span style="width:${100*n/max}%"></span></span><b>${num(n)}</b></div>`).join('');
   $('#journey-result').textContent=a===b?'两组用量相同。':`${right}合计比${left}${b>a?'多':'少'} ${num(Math.abs(a-b))}${unit}。`;
   $('#journey-caption').textContent=metric==='commands'?'统计本地命令，包括验算和查找文件。一次命令可能触发多次模型请求。':measures[metric][2];
   const archived=mode==='archive',grouped=mode==='batch'||mode==='bare';
   $('#journey-note').textContent=archived?'此前的独立测试。这里的上版采用精简前的五个入口。':grouped?
-    '三轮合并了已有材料的任务。少发消息能减少历史重复输入，直接问也能这样做。若还要等反馈，请分开问。':
+    (mode==='batch'?'':'两边都直接提问，没有调用技能。')+'合并已有材料可减少重复输入。结果仅适用于本次测试，不能折算成账号额度。':
     '同组的材料、轮次和验算权限相同。工具调用和缓存可能不同，不能据此换算账号额度。';
-  if(caseId==='quiet')$('#journey-note').textContent='只保留两边都没有运行本地命令的 '+(rows.length-1)+' 组。按运行结果筛选，仅用于观察工具调用的影响。';
+  if(caseId==='quiet')$('#journey-note').textContent+='只保留两边都没有运行本地命令的 '+(rows.length-1)+' 组。按运行结果筛选，仅用于观察工具调用的影响。';
   const page=archived?'journey':'compact';
   $('#journey-links').innerHTML=link(`https://liuye-collab.github.io/yanxidao/${page}.html`,'逐轮核对原回答')+' · '+link(`https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/${page}.md`,'方法与复算');
 }
+function downloadRoutes(){
+  downloadZip(zipEntries(shortcuts.flatMap(routeEntries)),'yanxidao-research');
+}
+
+function journeyPanel(showResults){
+  return `<details class="bench journey" ${showResults?'open':''}>
+        <summary>从选题到组会，怎么问更省？</summary>
+        <p id="journey-context"></p>
+        <label>对照方式<select id="journey-mode">${Object.entries(compareModes).map(([key,[label]])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
+        <label>查看范围<select id="journey-case"><option value="all">全部 4 组</option><option value="quiet">双方均未运行命令</option>${retest.comparisons.map((r,i)=>`<option value="${i}">${trialLabel(r)} · 分步</option>`).join('')}</select></label>
+        <label>统计范围<select id="journey-metric">${Object.entries(measures).map(([id,[label]])=>`<option value="${id}">${label}</option>`).join('')}<option value="commands">本地命令次数</option></select></label>
+        <div class="journey-summary">
+          <div id="journey-bars" aria-hidden="true"></div>
+          <div class="change-line" aria-live="polite"><strong id="journey-change"></strong><span id="journey-result"></span></div>
+        </div>
+        <p id="journey-caption"></p>
+        <table id="journey-table"><caption class="sr-only">从选题到组会的用量对比</caption>
+          <thead><tr><th scope="col">场景</th><th scope="col" id="journey-left"></th><th scope="col" id="journey-right"></th><th scope="col">变化</th></tr></thead><tbody></tbody>
+        </table>
+        <p id="journey-note"></p>
+        <div class="batch-nav"><button class="link" id="journey-batch">用自己的材料</button><button class="link" id="journey-race">试用百米原题</button></div>
+        <p>${retest.date} · Codex · ${retest.model}</p>
+        <p id="journey-links"></p>
+      </details>`;
+}
+
+function wireJourney(start,standalone=false){
+  const source=wireBatches();
+  if(start==='race')source.race();
+  const batches=$('#batches'), results=$('.journey');
+  // 在本弹窗里切换，不重建表单或将研究材料写入地址栏。
+  function focusPanel(target){
+    batches.open=target===batches;
+    results.open=target===results;
+    if(standalone){
+      $('#dialog-title').textContent=target===results?'Token 实测':'三轮提问';
+      $('.dialog-head .badge').innerHTML=icon(target===results?'ChartColumn':'MessagesSquare',23);
+      $('.dialog-body').scrollTop=0;
+      target.querySelector('select').focus({preventScroll:true});
+      return;
+    }
+    target.querySelector('summary').focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
+  $('#batch-stats').onclick=()=>{
+    $('#journey-mode').value='batch';
+    $('#journey-case').value='all';
+    $('#journey-metric').value='total';
+    renderJourney();
+    focusPanel(results);
+  };
+  $('#journey-batch').onclick=()=>{source.own();focusPanel(batches)};
+  $('#journey-race').onclick=()=>{source.race();focusPanel(batches)};
+  $('#journey-mode').value=start==='archive'?'archive':start==='journey'?'upgrade':'batch';
+  $('#journey-mode').onchange=$('#journey-case').onchange=$('#journey-metric').onchange=renderJourney;
+  renderJourney();
+}
+
 function openLab(start='reduce') {
+  if(['batch','compare','race'].includes(start)){
+    const compare=start==='compare';
+    modal(compare?'Token 实测':'三轮提问',compare?'ChartColumn':'MessagesSquare',
+      `<section id="routes" class="lab-section standalone">
+        ${batchPanel(!compare)}${journeyPanel(compare)}
+      </section>`);
+    wireJourney(start,true);
+    return;
+  }
+
   const showResults=['journey','archive'].includes(start);
   modal('省 Token 工具','Layers',`<div class="detail-tabs lab-tabs" role="group" aria-label="省 Token 工具">
     <button data-lab="reduce">题录精简</button><button data-lab="routes">新手路线</button><button data-lab="tips">提问技巧</button>
@@ -110,23 +184,9 @@ function openLab(start='reduce') {
       <p class="hint">只按标题判断可能遗漏重要研究。结果用于安排阅读顺序，正式纳入或排除需核对原文。</p>
     </section>
     <section id="routes" class="lab-section" hidden>
-      <p class="lab-help">材料还在补？按下方路线逐步问。文献和数据都备齐了，可以把六项任务合成三轮。</p>
-      ${batchPanel(start==='batch')}
-      <details class="bench journey" ${showResults?'open':''}>
-        <summary>从选题到组会，怎么问更省？</summary>
-        <p>用百米决赛的真实数据，模拟大三和研一新生。每种问法各做两次，①② 为独立会话。</p>
-        <label>对照方式<select id="journey-mode">${Object.entries(compareModes).map(([key,[label]])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
-        <label>查看范围<select id="journey-case"><option value="all">全部 4 组</option><option value="quiet">双方均未运行命令</option>${retest.comparisons.map((r,i)=>`<option value="${i}">${trialLabel(r)} · 分步</option>`).join('')}</select></label>
-        <label>统计范围<select id="journey-metric">${Object.entries(measures).map(([id,[label]])=>`<option value="${id}">${label}</option>`).join('')}<option value="commands">本地命令次数</option></select></label>
-        <table id="journey-table"><caption class="sr-only">从选题到组会的用量对比</caption>
-          <thead><tr><th scope="col">场景</th><th scope="col" id="journey-left"></th><th scope="col" id="journey-right"></th><th scope="col">变化</th></tr></thead><tbody></tbody>
-        </table>
-        <strong id="journey-result" aria-live="polite"></strong>
-        <p id="journey-caption"></p>
-        <p id="journey-note"></p>
-        <p>${retest.date} · Codex · ${retest.model}</p>
-        <p id="journey-links"></p>
-      </details>
+      <p class="lab-help">缺材料就按路线逐步问。材料齐了，可以把六项任务合成三轮。</p>
+      ${batchPanel()}
+      ${journeyPanel(showResults)}
       <details class="bench" ${start==='benchmark'?'open':''}>
         <summary>历史记录 · 5 道单轮题</summary>
         <p>这里是早期的单轮测试。用同一份虚构材料直接提问、调用初版和上版，每种各跑一次。</p>
@@ -165,7 +225,7 @@ function openLab(start='reduce') {
     $('.dialog-body').scrollTop=0;
   }
   $$('[data-lab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.lab));
-  $('#get-routes').onclick=()=>downloadZip(zipEntries(shortcuts.flatMap(routeEntries)),'yanxidao-research');
+  $('#get-routes').onclick=downloadRoutes;
   $$('[data-download-route]').forEach(b=>b.onclick=()=>{
     const route=shortcuts[b.dataset.downloadRoute];
     downloadZip(zipEntries(routeEntries(route)),route.name);
@@ -187,11 +247,8 @@ function openLab(start='reduce') {
   });
   $('#bench-mode').onchange=e=>renderBench(e.target.value);
   renderBench('total');
-  wireBatches();
-  if(start==='archive')$('#journey-mode').value='archive';
-  $('#journey-mode').onchange=$('#journey-case').onchange=$('#journey-metric').onchange=renderJourney;
-  renderJourney();
-  switchTab(showResults||['benchmark','batch'].includes(start)?'routes':start);
+  wireJourney(start);
+  switchTab(showResults||start==='benchmark'?'routes':start);
   const input=$('#records'),topic=$('#topic'),out=$('#record-output');
   let backup=null;
   function update() {

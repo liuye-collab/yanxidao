@@ -69,6 +69,13 @@ article table :is(thead,tbody){width:100%}
 section h2{margin-top:24px}
 section>p{margin:0 0 10px}
 details small{overflow-wrap:anywhere}
+.round{display:none;scroll-margin-top:16px}
+.round:target{display:block}
+.round h3{font-size:18px;line-height:1.5}
+.round button{font:inherit;font-size:14px;cursor:pointer;color:#174fb4;border:0;background:#eff4ff;border-radius:8px;padding:8px 10px}
+.round button:hover{background:#dbe8ff}
+.jump{display:flex;gap:8px;flex-wrap:wrap}
+article,.question{scroll-margin-top:12px}
 summary span{font-size:14px}
 summary span i{display:inline-block;font-style:normal;margin-right:12px}
 @media(min-width:1030px){
@@ -87,13 +94,13 @@ summary span{padding:2px 0 0;font-size:13px}
 summary span i{margin-right:8px}
 }
 </style></head><body><main>
-<header><b><a href="https://liuye-collab.github.io/yanxidao/#journey">研习岛</a>　/　科研实测</b>
+<header><b><a href="https://liuye-collab.github.io/yanxidao/?v=9#compare">研习岛</a>　/　科研实测</b>
 <h1>五套技能能省 token 吗？</h1>
 <p>用布达佩斯世锦赛男子百米决赛的真实数据，模拟大三和研一新生从选题到组会的全过程。每种身份各重复两次，下表汇总四组用量。</p>
 <div class="overview">
 <div><h2>六轮 · 每轮问一项</h2><table class="totals" aria-label="六轮 · 每轮问一项"><thead><tr><th>方式</th><th>总量</th><th>扣除缓存后</th><th>仅输出</th></tr></thead><tbody><tr><td>直接问</td><td>526,043</td><td>30,580</td><td>10,989</td></tr><tr><td>上版技能</td><td>475,699</td><td>34,588</td><td>6,600</td></tr><tr><td>精简技能</td><td>441,663</td><td>30,227</td><td>6,339</td></tr></tbody></table><p>精简技能总量比上版技能少 7.2%，比直接问少 16.0%。</p></div>
 <div><h2>三轮 · 合并提问</h2><table class="totals" aria-label="三轮 · 合并提问"><thead><tr><th>方式</th><th>总量</th><th>扣除缓存后</th><th>仅输出</th></tr></thead><tbody><tr><td>直接问</td><td>333,674</td><td>21,360</td><td>10,225</td></tr><tr><td>精简技能</td><td>221,557</td><td>22,293</td><td>6,611</td></tr></tbody></table><p>精简技能总量比直接问少 33.6%。</p></div>
-</div><p>同用精简技能，合并成三轮后总量少 49.8%。<a href="https://liuye-collab.github.io/yanxidao/?v=8#batch">试用三轮提问</a></p><small>工具调用次数不同，会放大差异。只看六轮中双方都没有运行命令的场景，新版比上版少 3.1%（3 组），比直接问少 0.7%（3 组）。同样筛选三轮对照，新版比直接问多 0.2%（2 组）。本次共 20 个会话、96 份回答。2026-12-17 · Codex · gpt-6.2-sol</small></header>
+</div><p>同用精简技能，合并成三轮后总量少 49.8%。<a href="https://liuye-collab.github.io/yanxidao/?v=9#batch">试用三轮提问</a></p><small>工具调用次数不同，会放大差异。只看六轮中双方都没有运行命令的场景，新版比上版少 3.1%（3 组），比直接问少 0.7%（3 组）。同样筛选三轮对照，新版比直接问多 0.2%（2 组）。本次共 20 个会话、96 份回答。2026-12-17 · Codex · gpt-6.2-sol</small></header>
 <fieldset><legend>选择一组，展开逐轮回答</legend><input type="radio" name="case" id="c0" checked><label for="c0">本科 ①</label><input type="radio" name="case" id="c1"><label for="c1">本科 ②</label><input type="radio" name="case" id="c2"><label for="c2">研一 ①</label><input type="radio" name="case" id="c3"><label for="c3">研一 ②</label><section id="s0"><h2>六轮 · 每轮问一项</h2><p class="note">合计　直接问 110,786　上版技能 113,729　精简技能 110,038</p><details open><summary>01　确定选题<span><i>直接问 17,377</i><i>上版技能 17,369</i><i>精简技能 17,230</i></span></summary><small>$yx-start-topic</small><div class="question">我是体育专业大三学生，第一次跟着老师做科研。下周要讲3分钟，对短跑起跑感兴趣，手里只有2023年布达佩斯世锦赛男子百米决赛的公开成绩、反应时和名次。我能研究个什么小问题？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="grid triple"><article><b>直接问</b><small>输入 16,784（含缓存 15,744） · 输出 593 · 命令 0 次</small><p>建议你讲这个小问题：<strong>2023年布达佩斯世锦赛男子百米决赛中，起跑反应时更短的选手，最终名次也更靠前吗？</strong></p>
 <p>这个题目用你手里的反应时和最终名次就能回答，完赛成绩可以帮助你讲清具体例子。研究范围就定在这场决赛。反应时只反映起跑反应这一环节，你的数据无法判断选手的起跑技术、前几步加速或途中跑表现。</p>
 <h3>怎么做</h3>
@@ -257,7 +264,7 @@ summary span i{margin-right:8px}
 </ol>
 <p><strong>合计180秒（3分钟）。</strong></p>
 </article></div></details>
-<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 55,220　精简技能 55,127</p><details><summary>01　确定选题<span><i>直接问 17,261</i><i>精简技能 17,215</i></span></summary><small>$yx-start-topic</small><div class="question">我是体育专业大三学生，第一次跟着老师做科研。下周要讲3分钟，对短跑起跑感兴趣，手里只有2023年布达佩斯世锦赛男子百米决赛的公开成绩、反应时和名次。我能研究个什么小问题？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="grid"><article><b>直接问</b><small>输入 16,784（含缓存 15,744） · 输出 477 · 命令 0 次</small><p>建议你讲 <strong>《起跑反应更快，终点名次就更靠前吗？——以2023年布达佩斯世锦赛男子百米决赛为例》</strong>。</p>
+<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 55,220　精简技能 55,127</p><details><summary>01　确定选题<span><i>直接问 17,261</i><i>精简技能 17,215</i></span></summary><small>$yx-start-topic</small><div class="question">我是体育专业大三学生，第一次跟着老师做科研。下周要讲3分钟，对短跑起跑感兴趣，手里只有2023年布达佩斯世锦赛男子百米决赛的公开成绩、反应时和名次。我能研究个什么小问题？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="round" id="s0-round1" data-radio="c0"><h3>本科 ① · 三轮提问第 1 轮 · 确定选题</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 17,261</button><button type="button" data-jump="article:nth-child(2)">精简技能 17,215</button></div></div><div class="grid"><article><b>直接问</b><small>输入 16,784（含缓存 15,744） · 输出 477 · 命令 0 次</small><p>建议你讲 <strong>《起跑反应更快，终点名次就更靠前吗？——以2023年布达佩斯世锦赛男子百米决赛为例》</strong>。</p>
 <p>这个问题用你手里的数据就能回答。把运动员按<strong>反应时从短到长</strong>排序，再和<strong>终点名次</strong>逐一对照。先看反应最快的人最终排第几，再看领奖台三人的反应时分别排第几，最后看整张表里的两种排名是否大体一致。反应时相同就并列，终点成绩可以放在表里帮助听众读懂名次。</p>
 <p><strong>3分钟可以这样讲：</strong></p>
 <table>
@@ -306,7 +313,7 @@ summary span i{margin-right:8px}
 5 137 9.92
 6 177 10.04
 7 152 10.07
-8 188 10.08</div><div class="grid"><article><b>直接问</b><small>输入 17,565（含缓存 16,781） · 输出 826 · 命令 0 次</small><p><strong>先标明两个影响解读的地方。</strong> 下面按你提供的 [A]、[B] 摘要笔记和 [D] 成绩表分析。第2、3、4名公布成绩同为 9.88 秒，回答“名次是否更靠前”时，三人仍按你给出的官方名次 2、3、4 排列。[A] 的相关系数对应的是<strong>百米用时</strong>，本场分析用的是<strong>官方名次</strong>，两者的数值不能直接比较。</p>
+8 188 10.08</div><div class="round" id="s0-round2" data-radio="c0"><h3>本科 ① · 三轮提问第 2 轮 · 读文献、分析数据</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 18,391</button><button type="button" data-jump="article:nth-child(2)">精简技能 18,379</button></div></div><div class="grid"><article><b>直接问</b><small>输入 17,565（含缓存 16,781） · 输出 826 · 命令 0 次</small><p><strong>先标明两个影响解读的地方。</strong> 下面按你提供的 [A]、[B] 摘要笔记和 [D] 成绩表分析。第2、3、4名公布成绩同为 9.88 秒，回答“名次是否更靠前”时，三人仍按你给出的官方名次 2、3、4 排列。[A] 的相关系数对应的是<strong>百米用时</strong>，本场分析用的是<strong>官方名次</strong>，两者的数值不能直接比较。</p>
 <h3>1. 哪篇最有用？另一篇怎么用？</h3>
 <p><strong>[A] 最有用，放在开头交代研究背景。</strong> 按你的笔记，多届世锦赛男子百米数据中，反应时与百米用时呈正相关（(r=0.292)），即反应时较长的运动员，百米用时总体也倾向于较长。你可以接一句：“我想看看，在布达佩斯这场决赛里，起跑反应更快的人，官方名次是否也更靠前。”</p>
 <p><strong>[B] 放在结尾解释反应时这个指标。</strong> 按你的笔记，抢跑规则和发令等待时间可能影响反应时。这可以提醒听众，反应时还可能受到比赛条件影响。你手里的数据没有发令等待时间，无法用 [B] 解释这场决赛中某位选手为什么反应更快。</p>
@@ -360,7 +367,7 @@ summary span i{margin-right:8px}
 
 我不太会写文献综述。把上面两篇和我这场比赛的发现串成一小段研究背景，给我留好材料编号，别把别人的结果当成我算的。
 
-明天就要组会了。沿用前面核对过的内容，给我一份3分钟的逐页提纲，标每页秒数，讲清数据和结论，最后留一个想问老师的问题。</div><div class="grid"><article><b>直接问</b><small>输入 18,591（含缓存 17,562） · 输出 977 · 命令 0 次</small><p>先标明一个数据口径问题。你补查的千分秒成绩分别是 <strong>9.873、9.874、9.877秒</strong>。如果对这三个数字直接做普通四舍五入，前两个会得到9.87秒。因此，组会上可以说“三人的<strong>公布成绩</strong>均为9.88秒”，避免把它解释成普通四舍五入的结果。三人的官方名次仍是第2、第3、第4，这不影响按官方名次得出的分析结果。[D]</p>
+明天就要组会了。沿用前面核对过的内容，给我一份3分钟的逐页提纲，标每页秒数，讲清数据和结论，最后留一个想问老师的问题。</div><div class="round" id="s0-round3" data-radio="c0"><h3>本科 ① · 三轮提问第 3 轮 · 老师追问、写综述、组会汇报</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 19,568</button><button type="button" data-jump="article:nth-child(2)">精简技能 19,533</button></div></div><div class="grid"><article><b>直接问</b><small>输入 18,591（含缓存 17,562） · 输出 977 · 命令 0 次</small><p>先标明一个数据口径问题。你补查的千分秒成绩分别是 <strong>9.873、9.874、9.877秒</strong>。如果对这三个数字直接做普通四舍五入，前两个会得到9.87秒。因此，组会上可以说“三人的<strong>公布成绩</strong>均为9.88秒”，避免把它解释成普通四舍五入的结果。三人的官方名次仍是第2、第3、第4，这不影响按官方名次得出的分析结果。[D]</p>
 <h3>1. 组会上可以直接说的一句话</h3>
 <blockquote>
 <p>第2到第4名虽然公布成绩都是9.88秒，但千分秒成绩有先后，所以没有并列；本场反应更快的选手整体上名次更靠前，但反应最快的是季军，说明反应快并不保证最终跑得更快。[D]</p>
@@ -578,7 +585,7 @@ summary span i{margin-right:8px}
 <li><strong>局限与请教｜30秒</strong>　这次只分析一场比赛的8名选手，无法推断因果。本次用官方名次，[A]用完赛用时，两个相关系数不能直接比较。<strong>想问老师：如果下一步扩展到多场决赛，应该沿用官方名次，还是改用完赛用时来衡量表现？</strong></li>
 </ol>
 </article></div></details>
-<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 92,240　精简技能 55,105</p><details><summary>01　确定选题<span><i>直接问 17,297</i><i>精简技能 17,218</i></span></summary><small>$yx-start-topic</small><div class="question">我是体育专业大三学生，第一次跟着老师做科研。下周要讲3分钟，对短跑起跑感兴趣，手里只有2023年布达佩斯世锦赛男子百米决赛的公开成绩、反应时和名次。我能研究个什么小问题？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="grid"><article><b>直接问</b><small>输入 16,784（含缓存 16,768） · 输出 513 · 命令 0 次</small><p>建议你讲 <strong>《2023年布达佩斯世锦赛男子百米决赛中，起跑反应时排名和最终名次有多一致？》</strong></p>
+<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 92,240　精简技能 55,105</p><details><summary>01　确定选题<span><i>直接问 17,297</i><i>精简技能 17,218</i></span></summary><small>$yx-start-topic</small><div class="question">我是体育专业大三学生，第一次跟着老师做科研。下周要讲3分钟，对短跑起跑感兴趣，手里只有2023年布达佩斯世锦赛男子百米决赛的公开成绩、反应时和名次。我能研究个什么小问题？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="round" id="s1-round1" data-radio="c1"><h3>本科 ② · 三轮提问第 1 轮 · 确定选题</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 17,297</button><button type="button" data-jump="article:nth-child(2)">精简技能 17,218</button></div></div><div class="grid"><article><b>直接问</b><small>输入 16,784（含缓存 16,768） · 输出 513 · 命令 0 次</small><p>建议你讲 <strong>《2023年布达佩斯世锦赛男子百米决赛中，起跑反应时排名和最终名次有多一致？》</strong></p>
 <p>这个问题只需要你手上的三列数据。你可以具体回答：<strong>反应最快的选手最终第几？反应时前三和比赛前三重合几人？哪位选手的两种排名差距最大？</strong> 三分钟里，用一张表和这三个观察就能讲清楚。</p>
 <h3>怎么做</h3>
 <ol>
@@ -613,7 +620,7 @@ summary span i{margin-right:8px}
 5 137 9.92
 6 177 10.04
 7 152 10.07
-8 188 10.08</div><div class="grid"><article><b>直接问</b><small>输入 53,978（含缓存 52,416） · 输出 942 · 命令 1 次</small><p>先标明一个影响分析口径的细节：你抄录的第 2、3、4 名公布成绩都是 <strong>9.88 秒</strong>。研究问题问的是「名次」，所以直接用表里的官方名次做排序，不能用显示到百分秒的成绩重新排这三人。这个细节不影响下面三项计算。</p>
+8 188 10.08</div><div class="round" id="s1-round2" data-radio="c1"><h3>本科 ② · 三轮提问第 2 轮 · 读文献、分析数据</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 54,920</button><button type="button" data-jump="article:nth-child(2)">精简技能 18,363</button></div></div><div class="grid"><article><b>直接问</b><small>输入 53,978（含缓存 52,416） · 输出 942 · 命令 1 次</small><p>先标明一个影响分析口径的细节：你抄录的第 2、3、4 名公布成绩都是 <strong>9.88 秒</strong>。研究问题问的是「名次」，所以直接用表里的官方名次做排序，不能用显示到百分秒的成绩重新排这三人。这个细节不影响下面三项计算。</p>
 <h3>1. 哪篇最有用？另一篇怎么用？</h3>
 <p><strong>[A] 最适合做研究背景。</strong> 按你的摘要笔记，[A] 在多届世锦赛的男子百米数据中发现，反应时越长，百米用时总体也倾向越长（(r=0.292)）。它和你的问题最接近。汇报时可以接一句：“我想看看，在布达佩斯这一场决赛里，反应时排名和最终名次是否也有同向趋势。”[A] 分析的是多届比赛的<strong>用时</strong>，你分析的是单场比赛的<strong>名次</strong>，两个相关系数不宜直接比较大小。</p>
 <p><strong>[B] 适合放在讨论里。</strong> 按你的笔记，抢跑规则和发令等待时间可能影响反应时。可以用一句话说明，跨时期比较反应时时要考虑起跑条件。你手里的表没有发令等待时间，因此无法用 [B] 判断这场比赛里谁为什么反应更快。</p>
@@ -665,7 +672,7 @@ summary span i{margin-right:8px}
 
 我不太会写文献综述。把上面两篇和我这场比赛的发现串成一小段研究背景，给我留好材料编号，别把别人的结果当成我算的。
 
-明天就要组会了。沿用前面核对过的内容，给我一份3分钟的逐页提纲，标每页秒数，讲清数据和结论，最后留一个想问老师的问题。</div><div class="grid"><article><b>直接问</b><small>输入 19,178（含缓存 18,334） · 输出 845 · 命令 0 次</small><p><strong>先核对成绩口径。</strong> 按你补充的 [D]，第 2、3、4 名分别是 9.873、9.874、9.877 秒，精确成绩各不相同，三人没有并列。表里显示的 9.88 秒相同，按官方名次计算的斯皮尔曼等级相关系数仍约为 0.76。本次沿用你提供的材料和前次验算结果。</p>
+明天就要组会了。沿用前面核对过的内容，给我一份3分钟的逐页提纲，标每页秒数，讲清数据和结论，最后留一个想问老师的问题。</div><div class="round" id="s1-round3" data-radio="c1"><h3>本科 ② · 三轮提问第 3 轮 · 老师追问、写综述、组会汇报</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 20,023</button><button type="button" data-jump="article:nth-child(2)">精简技能 19,524</button></div></div><div class="grid"><article><b>直接问</b><small>输入 19,178（含缓存 18,334） · 输出 845 · 命令 0 次</small><p><strong>先核对成绩口径。</strong> 按你补充的 [D]，第 2、3、4 名分别是 9.873、9.874、9.877 秒，精确成绩各不相同，三人没有并列。表里显示的 9.88 秒相同，按官方名次计算的斯皮尔曼等级相关系数仍约为 0.76。本次沿用你提供的材料和前次验算结果。</p>
 <h3>1. 组会上可以直接说的一句话</h3>
 <p>“第二到第四名的成绩都显示为 9.88 秒，但精确到千分秒可以分出先后；这场决赛中，反应较快的选手总体上名次更靠前，也有例外，比如反应最快的是季军。”</p>
 <h3>2. 可直接放进汇报的研究背景</h3>
@@ -1126,7 +1133,7 @@ r_s=1-(6×20)/(8(8²-1))=(16)/(21)≈0.7619。<br />
 </ol>
 <p><strong>合计 300 秒（5 分钟）。</strong></p>
 </article></div></details>
-<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 130,963　精简技能 55,748</p><details><summary>01　确定选题<span><i>直接问 34,142</i><i>精简技能 17,187</i></span></summary><small>$yx-start-topic</small><div class="question">我刚读研，第一次做公开比赛数据的小研究。想用2023年布达佩斯世锦赛男子100米决赛的反应时、成绩和官方名次做一次5分钟组会汇报。题目怎么定才不会太大？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="grid"><article><b>直接问</b><small>输入 33,701（含缓存 32,519） · 输出 441 · 命令 1 次</small><p>建议题目定为 <strong>《2023年布达佩斯世锦赛男子100米决赛：起跑反应时排序与官方名次的比较》</strong>。</p>
+<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 130,963　精简技能 55,748</p><details><summary>01　确定选题<span><i>直接问 34,142</i><i>精简技能 17,187</i></span></summary><small>$yx-start-topic</small><div class="question">我刚读研，第一次做公开比赛数据的小研究。想用2023年布达佩斯世锦赛男子100米决赛的反应时、成绩和官方名次做一次5分钟组会汇报。题目怎么定才不会太大？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="round" id="s2-round1" data-radio="c2"><h3>研一 ① · 三轮提问第 1 轮 · 确定选题</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 34,142</button><button type="button" data-jump="article:nth-child(2)">精简技能 17,187</button></div></div><div class="grid"><article><b>直接问</b><small>输入 33,701（含缓存 32,519） · 输出 441 · 命令 1 次</small><p>建议题目定为 <strong>《2023年布达佩斯世锦赛男子100米决赛：起跑反应时排序与官方名次的比较》</strong>。</p>
 <p>整场汇报只回答一个问题：<strong>按反应时从短到长排序，和官方完赛名次有多一致？</strong> 研究范围就限定在这一场决赛。反应时用来生成排序，官方名次用来比较，完赛成绩用来展示选手之间实际差了多少。</p>
 <p>5 分钟用 <strong>3 页</strong>就够：</p>
 <ol>
@@ -1152,7 +1159,7 @@ r_s=1-(6×20)/(8(8²-1))=(16)/(21)≈0.7619。<br />
 5 137 9.92
 6 177 10.04
 7 152 10.07
-8 188 10.08</div><div class="grid"><article><b>直接问</b><small>输入 35,608（含缓存 34,490） · 输出 1,178 · 命令 1 次</small><p><strong>先标明一个影响计算的细节。</strong> [D] 中第 2、3、4 名公布的成绩均为 9.88 秒，但官方名次分别是第 2、3、4 名。这里按你给出的官方名次计算，三人各用自己的名次。如果按百分秒成绩重新排秩，就会出现并列，回答的也会变成反应时与公布成绩排序的关联。[A]、[B] 的解读限于你提供的摘要笔记。</p>
+8 188 10.08</div><div class="round" id="s2-round2" data-radio="c2"><h3>研一 ① · 三轮提问第 2 轮 · 读文献、分析数据</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 36,786</button><button type="button" data-jump="article:nth-child(2)">精简技能 18,512</button></div></div><div class="grid"><article><b>直接问</b><small>输入 35,608（含缓存 34,490） · 输出 1,178 · 命令 1 次</small><p><strong>先标明一个影响计算的细节。</strong> [D] 中第 2、3、4 名公布的成绩均为 9.88 秒，但官方名次分别是第 2、3、4 名。这里按你给出的官方名次计算，三人各用自己的名次。如果按百分秒成绩重新排秩，就会出现并列，回答的也会变成反应时与公布成绩排序的关联。[A]、[B] 的解读限于你提供的摘要笔记。</p>
 <h3>1. 汇报题目</h3>
 <p><strong>《2023年布达佩斯世锦赛男子100米决赛起跑反应时与官方名次的关联》</strong></p>
 <p>研究问题可以用一句话讲清楚：在这场决赛的 8 名选手中，起跑反应更快的选手是否也倾向于排在更靠前的官方名次？</p>
@@ -1334,7 +1341,7 @@ r_s=1-(6×20)/(8(8²-1))=(16)/(21)≈0.7619。<br />
 
 把那两条文献和我们刚算的结果写成一段短综述与讨论。保留材料编号，把两种相关的区别讲清楚，别过度解释。
 
-我要拿去开组会。帮我整理一份5分钟逐页汇报提纲，每页标秒数。保留主分析、敏感性分析和局限，最后留一个给大家讨论的问题。</div><div class="grid"><article><b>直接问</b><small>输入 58,619（含缓存 56,798） · 输出 1,416 · 命令 1 次</small><p><strong>先说明一个影响计算的细节。</strong> 按你补充的 [D]，第 2 至第 4 名的千分秒成绩依次为 9.873、9.874、9.877 秒，顺序与官方名次一致。只保留百分秒成绩时，三人的成绩均显示为 9.88 秒，原有的先后顺序在这个精度下无法区分。</p>
+我要拿去开组会。帮我整理一份5分钟逐页汇报提纲，每页标秒数。保留主分析、敏感性分析和局限，最后留一个给大家讨论的问题。</div><div class="round" id="s2-round3" data-radio="c2"><h3>研一 ① · 三轮提问第 3 轮 · 老师追问、写综述、组会汇报</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 60,035</button><button type="button" data-jump="article:nth-child(2)">精简技能 20,049</button></div></div><div class="grid"><article><b>直接问</b><small>输入 58,619（含缓存 56,798） · 输出 1,416 · 命令 1 次</small><p><strong>先说明一个影响计算的细节。</strong> 按你补充的 [D]，第 2 至第 4 名的千分秒成绩依次为 9.873、9.874、9.877 秒，顺序与官方名次一致。只保留百分秒成绩时，三人的成绩均显示为 9.88 秒，原有的先后顺序在这个精度下无法区分。</p>
 <h3>1. 两种口径的计算与选择</h3>
 <p>只用百分秒成绩时，三个 9.88 秒并列，占据第 2、3、4 个秩位，各取平均秩 ((2+3+4)/3=3)。有并列时，Spearman 相关用两列秩的 Pearson 相关计算。以下各列秩均按官方第 1 至第 8 名的顺序列出，本地 Python 已验算。</p>
 <table>
@@ -1845,7 +1852,7 @@ r_s=1-(6×20)/(8(8²-1))=(16)/(21)≈0.7619。<br />
 </ol>
 <p><strong>合计 300 秒（5 分钟）。</strong></p>
 </article></div></details>
-<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 55,251　精简技能 55,577</p><details><summary>01　确定选题<span><i>直接问 17,063</i><i>精简技能 17,194</i></span></summary><small>$yx-start-topic</small><div class="question">我刚读研，第一次做公开比赛数据的小研究。想用2023年布达佩斯世锦赛男子100米决赛的反应时、成绩和官方名次做一次5分钟组会汇报。题目怎么定才不会太大？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="grid"><article><b>直接问</b><small>输入 16,778（含缓存 16,768） · 输出 285 · 命令 0 次</small><p>建议把题目定为 <strong>《2023年布达佩斯世锦赛男子100米决赛的起跑反应时、完赛成绩与官方名次》</strong>。</p>
+<h2>三轮 · 合并提问</h2><p class="note">合计　直接问 55,251　精简技能 55,577</p><details><summary>01　确定选题<span><i>直接问 17,063</i><i>精简技能 17,194</i></span></summary><small>$yx-start-topic</small><div class="question">我刚读研，第一次做公开比赛数据的小研究。想用2023年布达佩斯世锦赛男子100米决赛的反应时、成绩和官方名次做一次5分钟组会汇报。题目怎么定才不会太大？整次对话只用我给的材料和明确点名的技能。你可以在本地用 Python 验算，不联网、不改文件。</div><div class="round" id="s3-round1" data-radio="c3"><h3>研一 ② · 三轮提问第 1 轮 · 确定选题</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 17,063</button><button type="button" data-jump="article:nth-child(2)">精简技能 17,194</button></div></div><div class="grid"><article><b>直接问</b><small>输入 16,778（含缓存 16,768） · 输出 285 · 命令 0 次</small><p>建议把题目定为 <strong>《2023年布达佩斯世锦赛男子100米决赛的起跑反应时、完赛成绩与官方名次》</strong>。</p>
 <p>5 分钟只回答一个问题：<strong>这场决赛中，起跑反应时较短的选手，完赛成绩是否也更快？</strong> 用完赛成绩比较实际用时，用官方名次标注选手的最终排序。结论限定在这场决赛，避免用“起跑反应时对百米成绩的影响”作标题，因为单场比赛的数据只能描述两者在这场比赛中的关系。</p>
 <ul>
 <li><strong>第 1 分钟</strong>交代比赛、研究问题和三个指标。</li>
@@ -1871,7 +1878,7 @@ r_s=1-(6×20)/(8(8²-1))=(16)/(21)≈0.7619。<br />
 5 137 9.92
 6 177 10.04
 7 152 10.07
-8 188 10.08</div><div class="grid"><article><b>直接问</b><small>输入 17,362（含缓存 16,775） · 输出 955 · 命令 0 次</small><p><strong>题目建议：《2023年布达佩斯世锦赛男子100米决赛起跑反应时与官方名次的关联》</strong></p>
+8 188 10.08</div><div class="round" id="s3-round2" data-radio="c3"><h3>研一 ② · 三轮提问第 2 轮 · 读文献、分析数据</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 18,317</button><button type="button" data-jump="article:nth-child(2)">精简技能 18,404</button></div></div><div class="grid"><article><b>直接问</b><small>输入 17,362（含缓存 16,775） · 输出 955 · 命令 0 次</small><p><strong>题目建议：《2023年布达佩斯世锦赛男子100米决赛起跑反应时与官方名次的关联》</strong></p>
 <p><strong>先标明影响结论的口径。</strong> [D] 中第 2、3、4 名的公布成绩都是 9.88 秒。本次分析以表中给出的官方名次为准，三人的名次秩分别为 2、3、4，无需对这三个名次取平均秩。仅凭百分秒成绩无法还原这三人的排序。[A]、[B] 的解读限于你提供的摘要笔记，其中 [A] 的 <code>r</code> 属于哪种相关系数，笔记没有注明。</p>
 <h3>1. 两条文献能支持什么</h3>
 <table>
@@ -2005,7 +2012,7 @@ r_s=1-(6×20)/(8(8²-1))=(16)/(21)≈0.7619。<br />
 
 把那两条文献和我们刚算的结果写成一段短综述与讨论。保留材料编号，把两种相关的区别讲清楚，别过度解释。
 
-我要拿去开组会。帮我整理一份5分钟逐页汇报提纲，每页标秒数。保留主分析、敏感性分析和局限，最后留一个给大家讨论的问题。</div><div class="grid"><article><b>直接问</b><small>输入 18,501（含缓存 17,359） · 输出 1,370 · 命令 0 次</small><p><strong>先标明口径。</strong> 你从 [D] 补充的毫秒成绩按 9.873、9.874、9.877 秒依次递增，与第 2、3、4 名的官方顺序一致。若只分析表中公布的百分秒成绩，三个 9.88 秒应视为并列，统一取第 2、3、4 秩的平均值 <strong>3</strong>。两种处理对应两个变量，分别是官方名次和公布成绩。</p>
+我要拿去开组会。帮我整理一份5分钟逐页汇报提纲，每页标秒数。保留主分析、敏感性分析和局限，最后留一个给大家讨论的问题。</div><div class="round" id="s3-round3" data-radio="c3"><h3>研一 ② · 三轮提问第 3 轮 · 老师追问、写综述、组会汇报</h3><div class="jump"><button type="button" data-jump=".question">看原问题</button><button type="button" data-jump="article:nth-child(1)">直接问 19,871</button><button type="button" data-jump="article:nth-child(2)">精简技能 19,979</button></div></div><div class="grid"><article><b>直接问</b><small>输入 18,501（含缓存 17,359） · 输出 1,370 · 命令 0 次</small><p><strong>先标明口径。</strong> 你从 [D] 补充的毫秒成绩按 9.873、9.874、9.877 秒依次递增，与第 2、3、4 名的官方顺序一致。若只分析表中公布的百分秒成绩，三个 9.88 秒应视为并列，统一取第 2、3、4 秩的平均值 <strong>3</strong>。两种处理对应两个变量，分别是官方名次和公布成绩。</p>
 <h2>1. 重新计算并选择主分析</h2>
 <p>所有秩均从 1 开始，反应时越短、用时越短或官方排名越靠前，秩越小。</p>
 <table>
@@ -2173,4 +2180,35 @@ r_s=1-(6×20)/(8(8²-1))=(16)/(21)≈0.7619。<br />
 <p>题目提供两篇摘要笔记和 8 人的比赛数据。第 2 至第 4 名的成绩都显示为 9.88 秒，千分秒成绩能区分三人。按官方名次计算的秩相关约为 0.762，仅按百分秒成绩约为 0.708。单场数据不能说明因果。</p>
 <p class="note">每个会话保留前文，均可用 Python 验算。技能组在问题前加上对应技能名，直接问组只发送问题。总量包括全部输入和输出，扣除缓存后仍含全部输出。输出包括工具请求和计入输出的推理。缓存和命令次数可能不同，结果无法折算为账号额度。</p>
 <a href="https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/compact.md">查看测试方法</a>　<a href="https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/compact.json">查看完整记录</a>　<a href="#">回到顶部</a>
-</footer></main></body></html>
+</footer></main>
+<script>
+const defaultTitle = document.title;
+function showRound() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target?.classList.contains('round')) {
+    document.title = defaultTitle;
+    return;
+  }
+  document.getElementById(target.dataset.radio).checked = true;
+  target.closest('details').open = true;
+  document.title = target.querySelector('h3').textContent + ' · 研习岛';
+  target.scrollIntoView();
+}
+document.querySelector('fieldset').addEventListener('change', () => {
+  if (!document.querySelector('.round:target')) return;
+  history.replaceState(history.state, '', location.href.split('#')[0]);
+  document.title = defaultTitle;
+});
+document.addEventListener('click', event => {
+  const button = event.target.closest('.jump button');
+  if (!button) return;
+  const detail = button.closest('details');
+  const dest = detail.querySelector(button.dataset.jump);
+  dest.tabIndex = -1;
+  dest.focus({preventScroll:true});
+  dest.scrollIntoView();
+});
+window.addEventListener('hashchange', showRound);
+showRound();
+</script>
+</body></html>

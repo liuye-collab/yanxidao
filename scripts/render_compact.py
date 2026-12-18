@@ -30,6 +30,13 @@ article table :is(thead,tbody){width:100%}
 section h2{margin-top:24px}
 section>p{margin:0 0 10px}
 details small{overflow-wrap:anywhere}
+.round{display:none;scroll-margin-top:16px}
+.round:target{display:block}
+.round h3{font-size:18px;line-height:1.5}
+.round button{font:inherit;font-size:14px;cursor:pointer;color:#174fb4;border:0;background:#eff4ff;border-radius:8px;padding:8px 10px}
+.round button:hover{background:#dbe8ff}
+.jump{display:flex;gap:8px;flex-wrap:wrap}
+article,.question{scroll-margin-top:12px}
 summary span{font-size:14px}
 summary span i{display:inline-block;font-style:normal;margin-right:12px}
 @media(min-width:1030px){
@@ -48,7 +55,7 @@ summary span{padding:2px 0 0;font-size:13px}
 summary span i{margin-right:8px}
 }
 </style></head><body><main>
-<header><b><a href="https://liuye-collab.github.io/yanxidao/#journey">研习岛</a>　/　科研实测</b>
+<header><b><a href="https://liuye-collab.github.io/yanxidao/?v=9#compare">研习岛</a>　/　科研实测</b>
 <h1>五套技能能省 token 吗？</h1>
 <p>用布达佩斯世锦赛男子百米决赛的真实数据，模拟大三和研一新生从选题到组会的全过程。每种身份各重复两次，下表汇总四组用量。</p>
 <div class="overview">
@@ -58,7 +65,38 @@ FOOT = """</fieldset>
 <footer><b>材料与复核</b>
 """ + SOURCES + """<p class="note">每个会话保留前文，均可用 Python 验算。技能组在问题前加上对应技能名，直接问组只发送问题。总量包括全部输入和输出，扣除缓存后仍含全部输出。输出包括工具请求和计入输出的推理。缓存和命令次数可能不同，结果无法折算为账号额度。</p>
 <a href="https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/compact.md">查看测试方法</a>　<a href="https://github.com/liuye-collab/yanxidao/blob/main/benchmarks/compact.json">查看完整记录</a>　<a href="#">回到顶部</a>
-</footer></main></body></html>
+</footer></main>
+<script>
+const defaultTitle = document.title;
+function showRound() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target?.classList.contains('round')) {
+    document.title = defaultTitle;
+    return;
+  }
+  document.getElementById(target.dataset.radio).checked = true;
+  target.closest('details').open = true;
+  document.title = target.querySelector('h3').textContent + ' · 研习岛';
+  target.scrollIntoView();
+}
+document.querySelector('fieldset').addEventListener('change', () => {
+  if (!document.querySelector('.round:target')) return;
+  history.replaceState(history.state, '', location.href.split('#')[0]);
+  document.title = defaultTitle;
+});
+document.addEventListener('click', event => {
+  const button = event.target.closest('.jump button');
+  if (!button) return;
+  const detail = button.closest('details');
+  const dest = detail.querySelector(button.dataset.jump);
+  dest.tabIndex = -1;
+  dest.focus({preventScroll:true});
+  dest.scrollIntoView();
+});
+window.addEventListener('hashchange', showRound);
+showRound();
+</script>
+</body></html>
 """
 
 
@@ -102,7 +140,7 @@ def matched(runs, base, current):
     return f"{delta(*totals)}（{count} 组）"
 
 
-def comparison(data, runs, case, modes, groups, title):
+def comparison(data, runs, case, modes, groups, title, *, anchor=None):
     persona, rep = case
     records = [runs[persona, rep, mode] for mode, _ in modes]
     totals = [f"{label} {sum(map(total, turns)):,}" for (_, label), turns in zip(modes, records)]
@@ -119,7 +157,16 @@ def comparison(data, runs, case, modes, groups, title):
             parts.append(f'<i>{label} {total(t):,}</i>')
         layout = "grid triple" if len(modes) == 3 else "grid"
         parts.append(f'</span></summary><small>{escape(names)}</small>'
-                     f'<div class="question">{escape(question)}</div><div class="{layout}">')
+                     f'<div class="question">{escape(question)}</div>')
+        if anchor:
+            index, identity = anchor
+            parts.append(f'<div class="round" id="s{index}-round{j}" data-radio="c{index}">'
+                         f'<h3>{identity} · 三轮提问第 {j} 轮 · {stage}</h3>'
+                         '<div class="jump"><button type="button" data-jump=".question">看原问题</button>')
+            for k, ((_, label), t) in enumerate(zip(modes, turns), 1):
+                parts.append(f'<button type="button" data-jump="article:nth-child({k})">{label} {total(t):,}</button>')
+            parts.append('</div></div>')
+        parts.append(f'<div class="{layout}">')
         for (_, label), t in zip(modes, turns):
             parts.append(f'<article><b>{label}</b><small>输入 {t["input"]:,}（含缓存 {t["cached"]:,}）'
                          f' · 输出 {t["output"]:,} · 命令 {len(t["commands"])} 次</small>'
@@ -141,7 +188,7 @@ def render(data):
     six_total, three_total = (sum(total(t) for (_, _, key), rows in runs.items() if key == mode for t in rows)
                              for mode in ('compact', 'compact3'))
     parts.append(f'</div><p>同用精简技能，合并成三轮后总量{delta(six_total, three_total)}。'
-                 '<a href="https://liuye-collab.github.io/yanxidao/?v=8#batch">试用三轮提问</a></p>'
+                 '<a href="https://liuye-collab.github.io/yanxidao/?v=9#batch">试用三轮提问</a></p>'
                  '<small>工具调用次数不同，会放大差异。只看六轮中双方都没有运行命令的场景，'
                  f'新版比上版{matched(runs,"previous","compact")}，比直接问{matched(runs,"plain","compact")}。'
                  f'同样筛选三轮对照，新版比直接问{matched(runs,"plain3","compact3")}。'
@@ -150,10 +197,11 @@ def render(data):
     for i, (_, _, label) in enumerate(cases):
         checked = " checked" if not i else ""
         parts.append(f'<input type="radio" name="case" id="c{i}"{checked}><label for="c{i}">{label}</label>')
-    for i, (persona, rep, _) in enumerate(cases):
+    for i, (persona, rep, label) in enumerate(cases):
         parts.append(f'<section id="s{i}">')
         parts.append(comparison(data, runs, (persona, rep), SIX, singles, "六轮 · 每轮问一项"))
-        parts.append(comparison(data, runs, (persona, rep), THREE, data["batchGroups"], "三轮 · 合并提问"))
+        parts.append(comparison(data, runs, (persona, rep), THREE, data["batchGroups"], "三轮 · 合并提问",
+                                anchor=(i, label)))
         parts.append('</section>\n')
     parts.append(FOOT)
     return "".join(parts)

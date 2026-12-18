@@ -57,6 +57,9 @@ assert.deepEqual(compareTotals('upgrade'),[475699,441663]);
 assert.deepEqual(compareTotals('upgrade','uncached'),[34588,30227]);
 assert.deepEqual(Array.from(api.journeyRows('total','quiet','upgrade').at(-1).slice(1)),[342532,332036]);
 assert.deepEqual(Array.from(api.journeyRows('total','quiet','direct').at(-1).slice(1)),[332840,330605]);
+assert.deepEqual(compareTotals('batch'),[441663,221557]);
+assert.deepEqual(compareTotals('batch','uncached'),[30227,22293]);
+assert.deepEqual(compareTotals('batch','output'),[6339,6611]);
 assert.equal(compareTotals('direct')[1],compareTotals('batch')[0]);
 assert.equal(compareTotals('short')[1],compareTotals('batch')[1]);
 assert.equal(compareTotals('short')[0],compareTotals('bare')[1]);
@@ -65,6 +68,12 @@ assert.equal(api.batchText([],0,true),'');
 assert.equal(api.batchText(['','','','  补充问题  '],2,true),'补充问题');
 assert.equal(api.batchText(['','','数据'],1,true),'$yx-analyze-data\n数据');
 assert.equal(api.batchText(['','','','','','  组会  '],2,false),'组会');
+for(const mode of ['plain','installed','unified']){
+  for(const group of [0,1,2])assert.equal(api.batchText([],group,mode),'');
+}
+assert.equal(api.batchText(['  写一个问题  '],0,'unified'),'$yx-study\n写一个问题');
+assert.equal(api.batchText(['','','','  补充问题  '],2,'installed'),'补充问题');
+assert.equal(api.batchText(['','','数据'],1,'installed'),'$yx-analyze-data\n数据');
 const routeNames=new Set(shortcuts.map(route=>route.name));
 assert.equal(routeNames.size,shortcuts.length);
 assert.equal(api.fillPrompt('【主题】和【资料】',['$&【原文】','  ']),'$&【原文】和【资料】');

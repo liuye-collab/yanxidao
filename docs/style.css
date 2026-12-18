@@ -77,6 +77,36 @@ em svg{position:absolute;bottom:-.13em;width:101%;height:.28em;left:0;z-index:-1
 .try button{color:var(--body)}
 .try button:hover{text-decoration:underline;text-underline-offset:4px}
 .library{min-height:55vh;padding-bottom:62px}
+#tool-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:14px;margin-top:23px;scroll-margin-top:12px}
+#tool-links:has(>:nth-child(4)){grid-template-columns:repeat(3,minmax(0,1fr))}
+#tool-links button{justify-content:flex-start;text-align:left;gap:13px;border:1px solid var(--line);border-radius:14px;padding:13px 18px;background:var(--paper);box-shadow:var(--shadow)}
+#tool-links button:hover{border-color:var(--blue);color:var(--blue)}
+#tool-links button>.ic{margin-left:auto;color:var(--muted)}
+.tool-symbol{display:grid;place-items:center;background:var(--wash);color:var(--blue);width:38px;height:38px;border-radius:11px;flex:none}
+.tool-label{font-weight:630;font-size:1rem}
+.tool-label small{display:block;font-weight:400;font-size:.845rem;color:var(--body);white-space:normal}
+#tool-links:not([hidden])+.toolbar{padding-top:21px}
+@media(max-width:900px){
+  #tool-links{gap:10px}
+  #tool-links button{padding:12px;gap:9px}
+  #tool-links button>.ic{display:none}
+  .tool-label small{font-size:.77rem}
+}
+@media(max-width:680px){
+  #tool-links{gap:8px;margin-top:16px}
+  #tool-links button{padding:11px 3px;justify-content:center;gap:5px;border-radius:11px}
+  .tool-label{font-size:.85rem}
+  .tool-label small{display:none}
+  .tool-symbol{background:none;width:18px;height:18px}
+  .tool-symbol svg{width:17px;height:17px}
+  #tool-links:not([hidden])+.toolbar{padding-top:14px}
+}
+@media(max-width:365px){
+  #tool-links{gap:5px}
+  #tool-links button{gap:4px}
+  .tool-label{font-size:.79rem}
+  .tool-symbol,.tool-symbol svg{width:15px;height:15px}
+}
 .toolbar{justify-content:space-between;padding:30px 0 23px;gap:14px;scroll-margin-top:5px}
 #filters{gap:8px;min-width:0}
 #filters button{color:var(--body);border-radius:10px;padding:0 16px;height:40px;font-weight:520;font-size:.96rem}
@@ -170,6 +200,9 @@ code{font-size:.9em;background:var(--tint);border-radius:4px;padding:2px 4px;ove
 .article h3:not(:first-child){margin-top:24px}
 .article .btn{margin:14px 0}
 .article a{font-size:.875rem}
+.route-download{display:grid;gap:5px;border-radius:12px;background:var(--light);margin:13px 0 17px;padding:12px 15px;font-size:.93rem}
+.route-download strong{color:var(--ink)}
+.route-download button{justify-self:start;min-height:32px}
 .pick{gap:8px;flex-wrap:wrap;margin:16px 0 12px}
 .pick button{background:var(--tint);font-size:.9rem;font-weight:500;padding:6px 13px;border-radius:8px}
 .pick button:hover{color:var(--blue)}
@@ -458,8 +491,7 @@ footer a:hover{color:var(--blue)}
 }
 
 /* 分项填写和新手路线 */
-#route-link,.prompt-tools #toggle-fields,.prompt-tools #toggle-fields[hidden]+button{margin-left:auto}
-#route-link{margin-right:10px}
+.prompt-tools #toggle-fields,.prompt-tools #toggle-fields[hidden]+button{margin-left:auto}
 .prompt-tools{flex-wrap:wrap;gap:6px 16px}
 #prompt-fields{margin-top:12px}
 #prompt-fields label{font-size:.91rem;font-weight:550;color:var(--ink)}
@@ -476,7 +508,6 @@ footer a:hover{color:var(--blue)}
 .route-help{margin-bottom:0}
 @media(max-width:550px){
   #provenance-label span{display:none}
-  #route-link{margin-right:4px}
   .route-actions{gap:10px 12px}
   .route-actions button{font-size:.86rem}
   .route-actions .btn{padding:0 10px}
@@ -484,7 +515,6 @@ footer a:hover{color:var(--blue)}
 @media(max-width:380px){
   .route-actions{justify-content:space-between}
   .route-actions button{font-size:.8rem;gap:4px}
-  #route-link{margin-right:0}
 }
 
 .route-counts>div{display:grid;grid-template-columns:5em 1fr 3em;align-items:center;gap:12px;margin:5px 0;font-size:.94rem}
@@ -527,3 +557,55 @@ footer a:hover{color:var(--blue)}
 #batches .row strong{font-weight:600}
 #batches pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #batch-copy:disabled{opacity:.55;cursor:default}
+
+/* 三轮提问与实测数据 */
+#batches .mode-help,#race-options p{font-size:.86rem;line-height:1.6;margin:7px 0}
+#batches .link,.batch-nav .link{display:inline-flex;font-size:.88rem}
+#batches .batch-examples{gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.batch-examples strong{margin-right:auto}
+.batch-examples button,.batch-nav button{min-height:32px}
+.batch-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;margin:9px 0 0}
+#race-options{padding:11px 12px 5px;background:var(--paper);border-radius:10px;margin:0 0 12px}
+#batches textarea[readonly]{background:var(--paper);height:135px}
+#batch-length{font-weight:400;color:var(--muted)}
+#batches .hint{margin-top:5px}
+#batches .detail-tabs,.journey,#batches{scroll-margin-top:12px}
+.journey-summary{padding:14px 15px;background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:14px 0 8px;font-variant-numeric:tabular-nums}
+#journey-bars>div{display:grid;grid-template-columns:3.4em 1fr 4.8em;gap:8px;align-items:center;font-size:.88rem}
+#journey-bars>div+div{margin-top:6px;color:var(--blue)}
+#journey-bars b{text-align:right;font-weight:620}
+.track{height:8px;background:var(--tint);border-radius:5px}
+.track span{display:block;height:100%;background:var(--muted);border-radius:5px}
+#journey-bars>div+div .track span{background:var(--blue)}
+.change-line{display:flex;align-items:center;gap:10px;margin-top:10px;border-top:1px solid var(--line);padding-top:9px;color:var(--ink);line-height:1.5}
+#journey-change{font-size:1.38rem;color:var(--blue);white-space:nowrap}
+#journey-result{font-weight:550}
+@media(max-width:415px){
+  .journey-summary{padding:10px}
+  .change-line{font-size:.85rem}
+  #batches .batch-examples{gap:5px 8px}
+  #batches .link,.batch-nav .link{font-size:.84rem}
+  #race-options{padding:9px 8px 3px}
+}
+
+/* 从首页直接进工具时，只显示本次需要的表单。 */
+.standalone>.bench{background:transparent;margin:0;padding:0}
+.standalone>.bench:not([open]),.standalone>.bench>summary{display:none}
+.standalone>.bench>p:first-of-type{margin-top:0}
+.standalone .journey-summary,.standalone #race-options{background:var(--light)}
+.standalone #batches textarea[readonly]{background:var(--bg)}
+.standalone #journey-change{font-size:1.45rem}
+
+.share-template{display:flex;flex-wrap:wrap;gap:1px 12px;align-items:center;justify-content:center;margin-top:13px;color:var(--muted)}
+.share-link{min-height:32px;gap:5px;font-size:.87rem}
+#journey-result{text-wrap:balance}
+.grid .card{container-type:inline-size}
+.grid .card-foot{gap:6px}
+.grid .tags{gap:4px}
+.grid .tags span{font-size:.76rem;padding:3px 5px;white-space:nowrap}
+@container (max-width:326px){
+  .grid .tags span:first-child{display:none}
+}
+@media(max-width:355px){
+  .grid .tags span:first-child{display:inline}
+}

@@ -1,26 +1,30 @@
 # 研习岛 · 科研新手的 AI 技能库
 
-刚开始做科研，搜到几十篇论文，哪几篇值得先读？从一条具体问题开始。研习岛把从选题到投稿的 60 个常见任务整理成短指令，点开任意任务，选「分项填写」，把你已有的材料填进对应位置。复制前能预览完整指令，拿到回答后可以对照输出格式和核对要点检查。
+研习岛是给刚接触科研的本科生和研究生用的开源 AI Skills 检索网站。可以直接搜任务、复制指令，也可以下载中文 Skills，把常用步骤装进支持它们的工具。网站本身不调用模型。
 
-[打开研习岛](https://liuye-collab.github.io/yanxidao/) · [试用题录精简](https://liuye-collab.github.io/yanxidao/#demo) · [看新手路线](https://liuye-collab.github.io/yanxidao/#routes) · [查看科研 Skill](skills/yx-study/SKILL.md) · [技能来源清单](https://liuye-collab.github.io/yanxidao/#sources) · [MIT 开源许可](LICENSE) · [手机预览](media/phone.png)
+[打开研习岛](https://liuye-collab.github.io/yanxidao/?v=9) · [三轮提问](https://liuye-collab.github.io/yanxidao/?v=9#batch) · [百米实测原题](https://liuye-collab.github.io/yanxidao/?v=9#race) · [四组用量对比](https://liuye-collab.github.io/yanxidao/?v=9#compare) · [手机预览](media/phone.png)
+
+- **临时用一次**，可以搜“老师让我看 30 篇文献”，点「标题摘要初筛」，按「分项填写」补材料，再复制到 AI 对话。点「复制技能链接」可以把[文献整理对照表](https://liuye-collab.github.io/yanxidao/?v=9#task/evidence-table)这样的空白模板分享给同学，链接只带任务编号。
+- **经常做同类任务**，可以在[新手路线](https://liuye-collab.github.io/yanxidao/?v=9#routes)选用五套专题 Skills。另有 60 项科研任务可单独下载或合为一个 [yx-study](skills/yx-study/SKILL.md)。专题包、单项包和合一包复用同一批任务说明。
+- **从选题做到组会**，可以分三轮问。没安装技能选「直接问」，装了五套 Skills 或合一版就选对应模式。点「百米实测原题」可切换本科生和研一新生的题目，逐轮看当时的回答。换回自己的材料时能恢复原输入，关闭窗口后清空。
 
 [![研习岛的文献检索、标题摘要初筛、论文精读和组会汇报等技能](media/preview.png)](https://liuye-collab.github.io/yanxidao/)
 
 ## 从选题到组会，怎样少用 token？
 
-[试用三轮提问](https://liuye-collab.github.io/yanxidao/?v=8#batch) · [对比用量](https://liuye-collab.github.io/yanxidao/?v=8#journey) · [展开 96 份回答](https://liuye-collab.github.io/yanxidao/compact.html) · [方法与复算](benchmarks/compact.md)
+[六轮与三轮对比](https://liuye-collab.github.io/yanxidao/?v=9#compare) · [上版与新版对比](https://liuye-collab.github.io/yanxidao/?v=9#journey) · [展开 96 份回答](https://liuye-collab.github.io/yanxidao/compact.html) · [方法与复算](benchmarks/compact.md)
 
 用一场真实百米决赛的成绩和两篇文献摘要笔记，模拟大三、研一各做两次组会准备。每种问法各跑四次。五个技能的常用规则留在入口，详细目录和原有模板按需读取。
 
 - **材料陆续到手，就逐步问。** 六轮用量合计从上版的 475,699 降至 441,663 个 token，少了 7.2%。只看双方都没运行本地命令的三组，新版比上版少 3.1%。与直接问相比，双方均未运行命令的另三组只少了 0.7%。
-- **材料已齐，可试三轮。** 先确定选题，再把文献和数据一起分析，核算后再发追问、综述和汇报要求。同用新版，三轮合计 221,557 个 token，比六轮少 49.8%。直接问也可以合并，下一步依赖老师反馈时请先等反馈。
-- **只想做一件事，直接复制短指令即可。** 测试使用 Codex，计入输入、缓存和输出。结果随材料、工具、运行顺序和模型变化，不能折算成账号额度。
+- **材料已齐，可试三轮。** 先确定选题，再把文献和数据一起分析，核算后再发追问、综述和汇报要求。同用新版，三轮合计 221,557 个 token，比六轮少 220,106 个 token，约 49.8%。该对照使用五套新版 Skills，合一版未参加。直接问也可以合并，下一步依赖老师反馈时请先等反馈。
+- **只想做一件事，直接复制短指令即可。** 测试使用 Codex，统计全部输入和输出，输入已包含缓存命中的部分。结果随材料、工具、运行顺序和模型变化，不能折算成账号额度。
 
 [此前的六轮记录](benchmarks/journey.md)和[早期单轮练习](benchmarks/README.md)单独保留。
 
 ## 拿三条题录试一次
 
-1. 在「省 Token 工具」里点「试用虚构示例」，研究问题是大学生的运动习惯与睡眠质量。用自己的材料时可粘贴 RIS 题录，也可以每篇第一行写标题，接着写摘要，两篇之间空一行。
+1. 在「省 Token 工具」里点「[试用虚构示例](https://liuye-collab.github.io/yanxidao/?v=9#demo)」，研究问题是大学生的运动习惯与睡眠质量。用自己的材料时可粘贴 RIS 题录，也可以每篇第一行写标题，接着写摘要，两篇之间空一行。
 2. 选「标题与摘要」，预览初筛指令。AI 只需给出每篇的编号、阅读优先级和一句理由。初筛后要看原文，特别要保留信息不足的条目。
 3. 复制到常用的对话工具。决定读哪篇后，搜索「论文精读」，补充和问题有关的方法、图表或段落。最后用「文献整理对照表」保留证据位置，方便组会回查。
 
@@ -42,7 +46,7 @@
 
 ## 选择一条新手路线
 
-进入[新手路线](https://liuye-collab.github.io/yanxidao/?v=8#routes)，可一次下载五套技能，也可从当前步骤开始。手里已经有题录就点「标题摘要初筛」，无需重新检索。经常做同一类工作，可以下载一条路线，安装后用对应的名称调用。
+进入[新手路线](https://liuye-collab.github.io/yanxidao/?v=9#routes)，可一次下载五套技能，也可从当前步骤开始。手里已经有题录就点「标题摘要初筛」，无需重新检索。经常做同一类工作，可以下载一条路线，安装后用对应的名称调用。
 
 | 想完成的事 | 包内步骤 | 安装后调用 |
 | --- | --- | --- |
@@ -94,12 +98,15 @@
 
 ```sh
 node scripts/check.mjs
+node scripts/search.mjs
 node scripts/skill.mjs
 node scripts/benchmark.mjs
 node scripts/journey.mjs
 node scripts/compact.mjs
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
+
+修改实测记录的展示方式后，运行 `node scripts/compact.mjs --write` 同步原题和统计数据。使用 Python 3.12 和 markdown-it-py 4.2.0 运行 `python3 scripts/render_compact.py` 生成对照页，附加 `--check` 可只做一致性检查。
 
 如需联网复核来源，可运行 `python3 scripts/verify_sources.py`。该脚本通过 curl 只读取固定提交下的公开 SKILL.md，检查名称、说明字段及正文是否存在，不执行外部代码。
 

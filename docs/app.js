@@ -76,32 +76,14 @@ function downloadZip(blob,name) {
   toast('已发起下载，解压后按安装说明放入技能目录');
 }
 
-// 只在本地匹配标题、用途、别名和来源。优先完整短语，没命中时再提取自然语言中的任务词。
-function normalize(t) {return t.normalize('NFKC').toLowerCase().replace(/[，。、“”！？?！,.·-]+/g,' ').trim()}
-const index=skills.map((s,i)=>{
-  const terms=[s.title,s.tag,...s.keys.split(' '),groups[s.group][0]].map(normalize);
-  const src=sources[s.source];
-  return {s,i,terms,body:normalize([s.intro,...terms,s.id,s.source,src?.repo].join(' '))};
-});
-function searchRank(row,phrase) {
-  if(!phrase) return 1;
-  const {s,terms,body}=row;
-  if(normalize(s.title).includes(phrase)) return 100;
-  if(terms.includes(phrase)) return 86;
-  if(body.includes(phrase)) return 80;
-  const tokens=phrase.split(/\s+/);
-  if(tokens.length>1 && tokens.every(t=>body.includes(t))) return 65;
-  const cleaned=phrase.replace(/帮我|请问|我想|怎么|如何|怎样|能不能|做一份|做一个|一个|一下|我的|需要|想要|的|写一篇|\s+/g,'');
-  if(cleaned && body.includes(cleaned)) return 60;
-  const strong=terms.filter(t=>t.length>1 && cleaned.includes(t));
-  if(strong.length) return 25+Math.max(...strong.map(t=>t.length));
-  if(/[一-龥]/.test(cleaned)) {
-    const fragments=cleaned.match(/考研|计[划劃]|规划|复习|备考|摘要|研读|精读|阅读|英语|润色|错题|选择|分析|整理|检索|文献|综述|引用|数据|论文|科研|统计|背诵|表格|写作|复试|时间|选题|方法|检验|报告/g)||[];
-    const hits=[...new Set(fragments)].filter(t=>body.includes(t));
-    if(hits.length>=2) return 8+hits.length;
-    if(hits.length===1 && fragments.length===1 && cleaned.length<=9) return 5;
-  }
-  return 0;
+function renderTools(phrase){
+  const options=state.study||state.collection||state.category ? [] : matchingTools(phrase);
+  const tools=$('#tool-links');
+  tools.hidden=!options.length;
+  tools.innerHTML=options.map(([action,symbol,title,sub])=>`<button data-action="${action}"${action==='routes'?' id="route-link"':''}>
+    <span class="tool-symbol">${icon(symbol,21)}</span><span class="tool-label">${title}<small>${sub}</small></span>${icon('ChevronRight',17)}
+  </button>`).join('');
+  return options.length;
 }
 function matches() {
   const phrase=normalize(query.value);
@@ -134,7 +116,7 @@ function card(s) {
     <div class="card-head">${badge(s)}<h3><button data-action="open" title="查看${s.title}的用法与安装方式">${s.title}</button></h3>${saveButton(s)}</div>
     <p>${s.intro}</p>
     <div class="card-foot">
-      <div class="tags"><span>${groups[s.group][0]}</span><span class="token-ref" title="精简模板按 o200k_base 分词的输入量，不含回答">${tokenCounts[s.id].base[0]} tokens</span></div>
+      <div class="tags"><span>${groups[s.group][0]}</span><span class="token-ref" title="精简模板按 o200k_base 分词的输入量，不含回答">模板 ${tokenCounts[s.id].base[0]} tokens</span></div>
       ${related}
       <button class="quick" data-action="quick" aria-label="复制指令，${s.title}">${icon('Copy',16)}复制指令</button>
     </div>
@@ -152,18 +134,21 @@ function render() {
   $$('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view));
   $('#cards').className=state.view;
   $('#cards').innerHTML=found.map(card).join('');
+  const toolCount=renderTools(query.value);
+  const toolsOnly=hasQuery && toolCount>0 && !found.length;
+  $('.provenance-bar').hidden=toolsOnly;
   const info=sourceStats(found);
   $('#provenance-label').innerHTML=`<span>本站编写 </span>${info.total} 项 · 关联 ${info.repos} 个<span> GitHub</span> 仓库`;
   const studyOnly=state.study || (found.length>0 && found.every(s=>s.group===1));
-  $('#route-link').hidden=studyOnly;
   $('[data-action=directory]').dataset.library=studyOnly?'study':'research';
   $('[data-action=directory]').title=studyOnly?'查看学习工具来源':'查看所有科研技能来源';
   $('#result-bar').hidden=!state.collection&&!state.category&&!hasQuery;
   $('#result-bar button').hidden=(!state.category||state.study)&&!hasQuery;
-  $('#status').textContent=[state.collection?'我的收藏':'',state.category?groups[state.category][0]:'',hasQuery?'“'+query.value.trim()+'”':'',found.length+' 个技能'].filter(Boolean).join(' · ');
-  $('#count').textContent='找到 '+found.length+' 个技能';
-  $('#empty').hidden=found.length>0;
-  if(!found.length){
+  const resultCount=[hasQuery && toolCount ? toolCount+' 个站内工具':'',toolsOnly?'':found.length+' 个技能'].filter(Boolean).join(' · ');
+  $('#status').textContent=[state.collection?'我的收藏':'',state.category?groups[state.category][0]:'',hasQuery?'“'+query.value.trim()+'”':'',resultCount].filter(Boolean).join(' · ');
+  $('#count').textContent='找到 '+resultCount;
+  $('#empty').hidden=found.length>0 || toolsOnly;
+  if(!found.length && !toolsOnly){
     const blank=state.collection&&!state.saved.size;
     $('#empty').innerHTML=blank ? `${icon('Bookmark',34)}<h2>还没有收藏技能</h2><p>点技能卡片右上角的书签，常用技能就会保存在这个浏览器里。</p><a href="#explore" class="btn primary">去技能广场</a>`
       : `${icon('SearchX',34)}<h2>没找到匹配的技能</h2><p>试试更短的关键词，比如「选题」或「论文」。</p><button data-action="reset" class="btn subtle">清除筛选</button>`;
@@ -186,7 +171,7 @@ function toggleSave(s,button) {
   toast((was?'已取消收藏':'已加入我的收藏') + (persisted?'':'，仅本次打开有效'));
 }
 function showResults() {
-  const row=$('.toolbar');
+  const row=$('#tool-links').hidden ? $('.toolbar') : $('#tool-links');
   if(row.getBoundingClientRect().top>window.innerHeight*.46 || row.getBoundingClientRect().top<0) row.scrollIntoView({block:'start'});
 }
 function closeModal() {
@@ -208,6 +193,10 @@ const installSteps = `<p>可以把 ZIP 附到本地 Codex 对话中，再粘贴�
   <li>把选中的技能文件夹放进个人目录 <code>~/.agents/skills/</code>。Windows 对应 <code>%USERPROFILE%&#92;.agents&#92;skills&#92;</code>。目录不存在时可创建，同名文件夹请先比对再处理。</li>
   <li>在本地 Codex 输入 <code>$</code> 选择技能，附上自己的材料。若没有看到新技能，重启 Codex 再试。</li>
 </ol>`;
+// 固定分享地址只包含已有任务 ID，始终不带草稿、检索词或当前页面的查询参数。
+function shareButton(id){
+  return `<button class="link share-link" data-action="share" data-target="task/${id}">${icon('Link2',16)}复制技能链接</button>`;
+}
 function optionsHeader(s) {
   return `<p class="lead">${s.intro}</p><div class="detail-tabs" role="group" aria-label="使用方式">
     <button data-detail="prompt">复制指令</button>
@@ -244,7 +233,8 @@ function showTab(tab) {
         <p><b>建议输出</b>${esc(s.format)}</p><p><b>拿到结果后</b>${esc(s.check)}</p>
       </details>
       <p class="hint" id="copy-hint"></p>
-      <button class="btn primary wide" data-action="copy-prompt">${icon('Copy',17)}复制指令</button>`;
+      <button class="btn primary wide" data-action="copy-prompt">${icon('Copy',17)}复制指令</button>
+      ${s.group===1?'':`<div class="share-template">${shareButton(s.id)}<small>只分享模板，不含所填内容</small></div>`}`;
     renderFields();
     $('#full').checked=draft.full;
     $('#prompt-text').oninput=e=>{
@@ -336,7 +326,8 @@ function pack() {
   const withStudy=state.study || state.collection || visible.some(s=>s.group===1);
   packPool=withStudy ? skills : researchSkills;
   selection=new Set(visible.map(s=>s.id));
-  modal('下载技能包','Package',`<p class="lead">这里下载研习岛编写的中文技能。可合为一个入口，也可分别安装。每个技能目录都附有 MIT 许可证。包内只有 Markdown，不包含关联的第三方项目。</p>
+  modal('下载技能包','Package',`<p class="lead">只用一次，点卡片上的「复制指令」即可。常用的任务可在下方自选，合并成一个 Skill 或分别安装。中文包只含本站编写的 Markdown 和 MIT 许可证，不包含第三方项目。</p>
+    ${withStudy?'':'<div class="route-download"><strong>按科研流程使用</strong><span>选题、读文献、分析数据、写综述、组会汇报</span><button class="link" data-action="five-pack">'+icon('Download',16)+'下载五套科研 Skills</button></div><h3>自选任务打包</h3>'}
     <div class="pick">
       <button data-pick="all">全部科研</button><button data-pick="visible">当前结果</button><button data-pick="saved">我的收藏</button><button data-pick="none">清空</button>
     </div><div class="checklist">${[...(withStudy?[1]:[]),...researchGroups].map(i=>`<fieldset><legend>${groups[i][0]}</legend>
@@ -356,14 +347,19 @@ function sumTokens(level) {
   return researchSkills.reduce((sum,s)=>sum+tokenCounts[s.id].base[level],0).toLocaleString('en-US');
 }
 function guide(about=false){
-  const basics=`<h3>只用 ChatGPT 对话</h3>
+  const basics=`<h3>研习岛是一个开源科研工具网站</h3>
+    <p>这里能搜 60 个科研任务。指令是一段可以直接复制的话，Skill 是把常用步骤和要求存成文件，安装后可以反复调用。网站帮你准备材料和指令，回答由你使用的 AI 生成。</p>
+    <h3>只想先试一次</h3>
     <p>在技能卡片上点「复制指令」，把【】里的文字换成自己的情况后发送。点卡片标题还能填入示例、编辑指令或附加详细要求。</p>
     <button class="btn subtle" data-action="try-one">${icon('MousePointerClick',17)}试一下论文精读</button>
+    <h3>从选题一直做到组会</h3>
+    <p>材料齐了，分三轮发到同一个对话。要等导师反馈或补数据，就先做手里这一步。</p>
+    <button class="btn subtle" data-action="race">试用百米决赛原题</button> <button class="btn subtle" data-action="compare">看四组用量</button>
     <h3>第一次做科研，从哪里开始？</h3><p>按手头的任务选择新手路线。文献多时，先用题录精简工具保留题名和摘要，检查后再复制。</p>
     <button class="btn subtle" data-action="routes">按路线下载</button> <button class="btn subtle" data-action="lab">试用题录精简</button>
     <h3>在本地 Codex 反复使用</h3><p>点卡片标题，选「本站下载」。第一次使用可在「新手路线」里按方向选择一套技能。想自己选多项，可以点网站顶部的「下载技能包」。勾选「合为一个技能」后只需调用 <code>$yx-study</code>，它会按任务读取对应说明。</p>${installSteps}
     <p>例如，单独安装论文精读助手后输入 <code>$yx-paper-reader 我想看懂这项研究怎么测量睡眠质量，下面是方法段……</code></p>`;
-  const usage=`<h3>免费版和 Plus 可以用吗？</h3><p>能使用文字对话就能粘贴指令。自定义技能安装入口、可用功能和额度取决于套餐与客户端。</p>
+  const usage=`<h3>只用对话框也能用吗？</h3><p>能使用文字对话就能粘贴指令。自定义技能安装入口、可用功能和额度取决于套餐与客户端。</p>
     <h3>怎样减少重复消耗？</h3><p>优先复制精简指令，只附必要段落和目标，先拿小样再展开。搜索和编辑在浏览器里完成，不调用模型。技能说明、材料和回答都可能占用上下文，实际用量取决于模型和任务。</p><a href="#journey" class="link">查看新版与上版实测</a> · <a href="#batch" class="link">把六项任务分三轮问</a>
     <p>卡片标注精简模板的输入 token 数。本站用 ${link('https://github.com/openai/tiktoken','tiktoken')} 的 o200k_base 编码逐条计算。${researchSkills.length} 条科研模板合计 ${sumTokens(0)} 个输入 token，全部附加详细要求后为 ${sumTokens(1)} 个。此对比仅涉及本站两种文本，不含模型回答、技能加载和后续对话，不能换算成账号额度。</p>
     <p class="links">${link(gptURL,'ChatGPT 技能说明')} ${link(planURL,'Codex 套餐与用量')} ${link(guideURL,'技能目录与安装')}</p>`;
@@ -386,7 +382,9 @@ function act(action,b) {
       document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
       remember('theme',document.documentElement.dataset.theme);themeIcon();break;
     case 'lab':openLab();break;
-    case 'routes':openLab('routes');break;
+    case 'routes':case 'batch':case 'compare':case 'race':openLab(action);break;
+    case 'five-pack':downloadRoutes();break;
+    case 'share':copyValue('https://liuye-collab.github.io/yanxidao/?v=9#'+b.dataset.target,b,false);break;
     case 'guide':guide();break;
     case 'about':guide(true);break;
     case 'try-one':detail(byId('paper-reader'));break;
@@ -436,10 +434,12 @@ panel.addEventListener('click',e=>{
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();
   }
 });
+const taskFromHash=hash=>hash.startsWith('#task/') && researchSkills.find(s=>s.id===hash.slice(6));
 panel.addEventListener('close',()=>{
+  if(panel.open)return;
   draft=null;
   activeSkill=null;
-  if(['#demo','#routes','#sources','#benchmark','#journey','#batch','#archive'].includes(location.hash))history.replaceState(null,'','#explore');
+  if(taskFromHash(location.hash)||['#demo','#routes','#sources','#benchmark','#journey','#batch','#race','#compare','#archive'].includes(location.hash))history.replaceState(null,'','#explore');
   document.body.classList.remove('modal-open');
   $('#toast').hidden=true;document.body.append($('#toast'));panel.replaceChildren();
 });
@@ -465,11 +465,13 @@ function navigate(hash) {
   $('#category').innerHTML=filters.map(i=>`<option value="${i}">${label(i)}</option>`).join('');
   $('#filters').innerHTML=filters.map(i=>`<button data-group="${i}">${icon(groups[i][1],18)}${label(i)}</button>`).join('');
   resetFilters();window.scrollTo(0,0);
-  if(hash==='#demo'){
+  const task=taskFromHash(hash);
+  if(task)detail(task);
+  else if(hash==='#demo'){
     openLab();
     $('#load-sample').click();
   }else if(hash==='#routes')openLab('routes');
-  else if(['#journey','#batch','#archive'].includes(hash))openLab(hash.slice(1));
+  else if(['#journey','#batch','#race','#compare','#archive'].includes(hash))openLab(hash.slice(1));
   else if(hash==='#benchmark')openLab('benchmark');
   else if(hash==='#sources')sourceDirectory();
   else if(panel.open)closeModal();
